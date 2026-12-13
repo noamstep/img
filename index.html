@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>חשבון בכדור פורח</title>
+<meta name="claude:search" content="משחק תרגול חשבון לכיתה ד' בעברית: בוחרים נושא ועונים על עשר שאלות, וכל תשובה נכונה מרימה כדור פורח עם ינשוף מעל גבעות ירוקות. הנושאים: כפל, חילוק עם שארית, שברים, מספרים גדולים, סדר פעולות, סימני התחלקות, גאומטריה ובעיות מילוליות. אחרי כל טעות מופיע הסבר, ובסוף הסיבוב מקבלים כוכבים. Math practice quiz game for fourth grade.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&family=Secular+One&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--sky1:light-dark(#2e9cdb,#0b1d3a);--sky2:light-dark(#b4e8f8,#2b4c86);
+--sun:light-dark(#ffd23f,#f3efcf);--cloud:light-dark(#ffffff,#3c5a8f);
+--h3:light-dark(#9fd3e2,#2d4a6e);--h2:light-dark(#62bb5d,#28583a);--h1:light-dark(#3c9a49,#1d4a2a);
+--tree:light-dark(#2f7d3b,#163d22);--st:light-dark(0,1);
+--bg:light-dark(#3c9a49,#1d4a2a);--card:light-dark(#ffffff,#132233);--ink:light-dark(#1b2433,#eaf0f7);
+--mute:light-dark(#5b6678,#a8b4c4);--line:light-dark(#d5dde7,#2c3f55);--soft:light-dark(#f1f5f9,#1a2d42);
+--title:light-dark(#0d2b45,#ffffff);
+--coral:#ff5a5f;--coral-d:#d9393f;--yel:#ffd23f;--ok:#22a861;--okbg:light-dark(#dff6e8,#123a26);--nobg:light-dark(#ffe3e3,#43191c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 Rubik,"Segoe UI",Arial,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#sky{position:relative;height:clamp(210px,44vh,400px);transition:height .5s}
+body.play #sky{height:clamp(150px,26vh,240px)}
+#sky svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#top{position:absolute;inset:0 0 auto 0;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:14px max(16px,4vw)}
+h1{font:400 clamp(32px,5.4vw,52px)/1.05 "Secular One",Rubik,sans-serif;margin:0;color:var(--title)}
+#top p{margin:4px 0 0;color:var(--title);font-weight:500;opacity:.85}
+body.play #top p{display:none}
+body.play h1{font-size:clamp(24px,3.6vw,34px)}
+#top>div:first-child{flex:1 1 0}
+.tools{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.chip{white-space:nowrap;min-height:44px;padding:0 16px;border-radius:22px;border:0;background:rgba(255,255,255,.88);color:#0d2b45;font-weight:500}
+:root[data-theme=dark] .chip{background:rgba(10,20,40,.7);color:#fff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .chip{background:rgba(10,20,40,.7);color:#fff}}
+main{max-width:1000px;margin:0 auto;padding:22px max(16px,4vw) 40px}
+.hide{display:none!important}
+h2{font:400 26px/1.15 "Secular One",Rubik,sans-serif;color:#fff;margin:0 0 14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:14px}
+.topic{display:grid;grid-template-columns:56px 1fr;gap:4px 12px;align-items:center;text-align:start;background:var(--card);border:0;border-radius:18px;padding:14px;box-shadow:0 4px 0 rgba(0,0,0,.18);transition:transform .15s}
+.topic:hover{transform:translateY(-2px)}
+.sym{grid-row:span 3;width:56px;height:56px;border-radius:50%;background:var(--coral);color:#fff;display:grid;place-items:center;font:700 22px/1 Rubik,sans-serif;direction:ltr}
+.topic.mix .sym{background:var(--yel);color:#0d2b45}
+.topic b{font-size:19px}
+.topic small{color:var(--mute);font-size:14px;line-height:1.35}
+.stars{color:var(--yel);font-size:18px;letter-spacing:2px;-webkit-text-stroke:.5px #c79a00}
+.stars i{font-style:normal;color:var(--line);-webkit-text-stroke:0}
+.card{background:var(--card);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tag{background:var(--soft);border-radius:14px;padding:4px 12px;font-size:15px;font-weight:500}
+.dots{display:flex;gap:6px}
+.dots span{width:14px;height:14px;border-radius:50%;background:var(--line)}
+.dots .ok{background:var(--ok)}.dots .no{background:var(--coral)}.dots .now{box-shadow:0 0 0 3px var(--yel)}
+#q{font-size:clamp(21px,3vw,27px);font-weight:500;line-height:1.5;margin:8px 0 6px}
+#fig:empty{display:none}
+#fig{display:flex;justify-content:center;margin:6px 0}
+#fig svg{width:100%;max-width:340px;height:auto}
+#opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.op{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);font-size:clamp(20px,2.8vw,24px);font-weight:500;padding:8px 10px;transition:transform .1s,background .2s}
+.op:hover:not(:disabled){border-color:var(--coral);transform:translateY(-1px)}
+.op:disabled{cursor:default}
+.op.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.op.no{background:var(--coral);border-color:var(--coral);color:#fff}
+.op.dim{opacity:.5}
+.op small{font-size:.7em;font-weight:400}
+.ex{display:inline-block;white-space:nowrap;unicode-bidi:isolate}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 3px;font-size:.92em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 4px}
+.fr span{padding:0 4px}
+#fb{margin-top:16px;border-radius:16px;padding:14px 16px;display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+#fb.ok{background:var(--okbg)}#fb.no{background:var(--nobg)}
+#fb b{font-size:20px;display:block}
+#fb div{flex:1 1 260px}
+.go{min-height:48px;padding:0 26px;border-radius:24px;border:0;background:var(--coral);color:#fff;font-weight:700;font-size:18px;box-shadow:0 3px 0 var(--coral-d)}
+.go.alt{background:var(--soft);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+#end{text-align:center}
+#bigstars{font-size:58px;letter-spacing:8px;color:var(--yel);-webkit-text-stroke:1px #c79a00;line-height:1.1}
+#bigstars i{font-style:normal;color:var(--line);-webkit-text-stroke:0}
+#endt{font:400 34px/1.1 "Secular One",Rubik,sans-serif;margin:10px 0 4px}
+.row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:18px 0 6px}
+#review{text-align:start;margin-top:18px}
+#review h3{font-size:18px;margin:0 0 8px}
+#review li{background:var(--soft);border-radius:14px;padding:10px 14px;margin-bottom:8px;list-style:none}
+#review ul{padding:0;margin:0}
+.note{color:#eaf7e8;font-size:14px;margin-top:22px;text-align:center}
+#bal{transition:transform 1.1s cubic-bezier(.3,1.3,.5,1)}
+.bob{animation:bob 3.2s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-7px)}}
+.drift{animation:drift 26s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translateX(-60px)}}
+.pop{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media(max-width:520px){#opts{gap:10px}.op{min-height:58px}}
+</style>
+</head>
+<body>
+<header id="sky">
+<svg viewBox="0 0 1600 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+<defs>
+<linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sky1)"/><stop offset="1" style="stop-color:var(--sky2)"/></linearGradient>
+<clipPath id="envc"><path d="M0-72C42-72 58-42 52-14C46 10 22 26 13 36H-13C-22 26-46 10-52-14C-58-42-42-72 0-72Z"/></clipPath>
+</defs>
+<rect width="1600" height="320" fill="url(#g)"/>
+<g id="stars" fill="#fff" style="opacity:var(--st)"></g>
+<circle cx="560" cy="78" r="38" fill="var(--sun)"/>
+<circle cx="560" cy="78" r="52" fill="var(--sun)" opacity=".25"/>
+<g id="clouds" class="drift" fill="var(--cloud)"></g>
+<path d="M0 222Q150 140 300 200T600 186T900 168T1200 196T1600 176V320H0Z" fill="var(--h3)"/>
+<path d="M0 256Q200 200 400 244T800 232T1200 250T1600 228V320H0Z" fill="var(--h2)"/>
+<g id="trees"></g>
+<path d="M0 288Q250 250 500 280T1000 274T1600 268V320H0Z" fill="var(--h1)"/>
+<g id="houses"></g>
+<g id="bal" style="transform:translate(800px,170px)">
+<g class="bob">
+<line x1="-13" y1="36" x2="-10" y2="54" stroke="#6b4a2b" stroke-width="2"/>
+<line x1="13" y1="36" x2="10" y2="54" stroke="#6b4a2b" stroke-width="2"/>
+<g clip-path="url(#envc)">
+<rect x="-60" y="-80" width="120" height="120" fill="#ff5a5f"/>
+<path d="M0-72C20-60 22 10 7 36H-7C-22 10-20-60 0-72Z" fill="#ffd23f"/>
+<path d="M-34-62C-44-40-40 10-20 36H-28C-52 10-58-40-34-62Z" fill="#ffd23f"/>
+<path d="M34-62C44-40 40 10 20 36H28C52 10 58-40 34-62Z" fill="#ffd23f"/>
+<rect x="16" y="-80" width="50" height="120" fill="#000" opacity=".16"/>
+<ellipse cx="-24" cy="-44" rx="9" ry="16" fill="#fff" opacity=".35"/>
+</g>
+<g transform="translate(0 50)">
+<ellipse cx="0" cy="0" rx="9" ry="8" fill="#8a6440"/>
+<path d="M-8-5L-10-11L-4-7ZM8-5L10-11L4-7Z" fill="#8a6440"/>
+<circle cx="-3.6" cy="-1" r="3.4" fill="#fff"/><circle cx="3.6" cy="-1" r="3.4" fill="#fff"/>
+<circle cx="-3.2" cy="-.6" r="1.6" fill="#1b2433"/><circle cx="3.2" cy="-.6" r="1.6" fill="#1b2433"/>
+<path d="M-1.4 2.4H1.4L0 5Z" fill="#ff9f1c"/>
+</g>
+<rect x="-14" y="53" width="28" height="18" rx="3" fill="#9b6a3c"/>
+<rect x="-14" y="53" width="28" height="4" rx="2" fill="#6b4a2b"/>
+<rect x="4" y="57" width="10" height="14" fill="#000" opacity=".15"/>
+</g>
+</g>
+</svg>
+<div id="top">
+<div><h1>חשבון בכדור פורח</h1><p>משחק תרגול לכיתה ד'. כל תשובה נכונה מרימה את הכדור גבוה יותר.</p></div>
+<div class="tools"><button class="chip hide" id="back">לתפריט</button><button class="chip" id="snd">צליל: פועל</button></div>
+</div>
+</header>
+
+<main>
+<section id="menu">
+<h2>בחרו נושא לטיסה</h2>
+<div id="grid"></div>
+<p class="note">בכל טיסה 10 שאלות. 9 תשובות נכונות ומעלה: שלושה כוכבים.</p>
+</section>
+
+<section id="game" class="hide">
+<div class="card" id="qc">
+<div class="bar"><span class="tag" id="tg"></span><div class="dots" id="dots"></div></div>
+<div id="q"></div>
+<div id="fig"></div>
+<div id="opts"></div>
+<div id="fb" class="hide"><div><b id="fbt"></b><span id="fbw"></span></div><button class="go" id="next">הבא</button></div>
+</div>
+</section>
+
+<section id="end" class="hide">
+<div class="card">
+<div id="bigstars"></div>
+<div id="endt"></div>
+<div id="ends"></div>
+<div class="row"><button class="go" id="again">עוד טיסה</button><button class="go alt" id="home">לתפריט</button></div>
+<div id="review"></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(0,i);[a[i],a[j]]=[a[j],a[i]]}return a};
+const n=x=>Number(x).toLocaleString('en-US');
+const ex=s=>`<span class="ex" dir="ltr">${s}</span>`;
+const fr=(a,b)=>`<span class="fr"><span>${a}</span><span>${b}</span></span>`;
+const N=10;
+const GIRLS=['נועה','מאיה','תמר','שירה','יעל','רוני'],BOYS=['יואב','איתי','עומר','דניאל','אורי','אריאל'];
+
+function opts(ans,c){
+  const s=new Set([ans]);
+  for(const x of c){if(s.size>=4)break;if(Number.isInteger(x)&&x>=0)s.add(x)}
+  let k=0;while(s.size<4&&k++<80){const x=ans+(Math.random()<.5?-1:1)*R(1,Math.max(3,Math.round(ans*.2)));if(x>=0)s.add(x)}
+  return shuf([...s]);
+}
+function mk(q,ans,c,why,f=n,fig=''){const o=opts(ans,c);return{q,o:o.map(f),a:o.indexOf(ans),why,fig}}
+function mks(q,right,wrong,why,fig='',keep=false){
+  const w=[...new Set(wrong.filter(x=>x!==right))].slice(0,3);
+  const o=keep?[right,...w]:shuf([right,...w]);
+  return{q,o,a:o.indexOf(right),why,fig};
+}
+function mko(q,o,a,why,fig=''){return{q,o,a,why,fig}}
+
+function rectSvg(a,b,unit){
+  const s=Math.min(190/a,100/b),w=a*s,h=b*s,x=(320-w)/2,y=(170-h)/2+6;
+  return `<svg viewBox="0 0 320 170"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="#ffd23f" fill-opacity=".45" stroke="#ff5a5f" stroke-width="3"/>
+  <text x="160" y="${y-10}" text-anchor="middle" font-size="16" font-weight="500" fill="currentColor" direction="rtl">${a} ${unit}</text>
+  <text x="${x+w+8}" y="${y+h/2+5}" text-anchor="end" font-size="16" font-weight="500" fill="currentColor" direction="rtl" transform="translate(${a>9?52:44} 0)">${b} ${unit}</text></svg>`;
+}
+function angSvg(d){
+  const r=d*Math.PI/180,cx=130,cy=130,L=110,x2=cx+L*Math.cos(r),y2=cy-L*Math.sin(r);
+  const mark=d===90?`<path d="M${cx+22} ${cy}V${cy-22}H${cx}" fill="none" stroke="#ff5a5f" stroke-width="3"/>`
+    :`<path d="M${cx+30} ${cy}A30 30 0 0 0 ${cx+30*Math.cos(r)} ${cy-30*Math.sin(r)}" fill="none" stroke="#ff5a5f" stroke-width="3"/>`;
+  return `<svg viewBox="0 0 260 150"><g stroke="currentColor" stroke-width="4" stroke-linecap="round"><line x1="${cx}" y1="${cy}" x2="${cx+L}" y2="${cy}"/><line x1="${cx}" y1="${cy}" x2="${x2}" y2="${y2}"/></g>${mark}<circle cx="${cx}" cy="${cy}" r="5" fill="currentColor"/></svg>`;
+}
+function barSvg(k,d){
+  const w=300/d;let s='';
+  for(let i=0;i<d;i++)s+=`<rect x="${10+i*w}" y="10" width="${w}" height="54" fill="${i<k?'#ff5a5f':'none'}" stroke="currentColor" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 0 320 74">${s}</svg>`;
+}
+
+const RULE={2:'מספר מתחלק ב־2 אם ספרת האחדות שלו זוגית: 0, 2, 4, 6 או 8.',3:'מספר מתחלק ב־3 אם סכום הספרות שלו מתחלק ב־3.',5:'מספר מתחלק ב־5 אם ספרת האחדות שלו 0 או 5.',9:'מספר מתחלק ב־9 אם סכום הספרות שלו מתחלק ב־9.',10:'מספר מתחלק ב־10 אם ספרת האחדות שלו 0.'};
+const dsum=x=>String(x).split('').map(Number);
+
+const G={
+mult(){
+  const t=R(0,4);let a,b;
+  if(t===0){a=R(3,10);b=R(3,10);return mk(`כמה זה ${ex(a+' × '+b)}?`,a*b,[a*b+a,a*b-b,(a+1)*(b+1),a*b+10],ex(`${a} × ${b} = ${a*b}`))}
+  if(t===1){const tt=R(1,9)*10,u=R(1,9);a=tt+u;b=R(3,9);
+    return mk(`כמה זה ${ex(a+' × '+b)}?`,a*b,[tt*b+u,a*b+10,a*b-10,tt*b,a*b+b],`מפרקים לעשרות ויחידות: ${ex(`${tt} × ${b} + ${u} × ${b} = ${tt*b} + ${u*b} = ${a*b}`)}`)}
+  if(t===2){const h=R(1,4)*100,tt=R(1,9)*10,u=R(1,9);a=h+tt+u;b=R(2,5);
+    return mk(`כמה זה ${ex(a+' × '+b)}?`,a*b,[a*b+100,a*b-10,h*b+tt+u,a*b+b],ex(`${h*b} + ${tt*b} + ${u*b} = ${n(a*b)}`))}
+  if(t===3){a=R(3,99);b=pick([10,100,1000]);const z=String(b).length-1;
+    return mk(`כמה זה ${ex(a+' × '+n(b))}?`,a*b,[a*b*10,a*b/10,a+b,a*b*100],`כשכופלים ב־${n(b)} מוסיפים ${z===1?'אפס אחד':z+' אפסים'} בסוף המספר: ${ex(`${a} × ${n(b)} = ${n(a*b)}`)}`)}
+  a=R(3,10);b=R(3,10);
+  return mk(`איזה מספר חסר? ${ex(`? × ${b} = ${a*b}`)}`,a,[a+1,a-1,b,a+2],`${ex(`${a} × ${b} = ${a*b}`)}, ולכן המספר החסר הוא ${a}`);
+},
+div(){
+  const t=R(0,2);
+  if(t===0){const b=R(3,10),q=R(3,10),a=b*q;return mk(`כמה זה ${ex(a+' : '+b)}?`,q,[q+1,q-1,b,q+2],`${ex(`${b} × ${q} = ${a}`)}, ולכן ${ex(`${a} : ${b} = ${q}`)}`)}
+  if(t===1){const b=R(2,9),q=R(12,99),a=b*q;return mk(`כמה זה ${ex(a+' : '+b)}?`,q,[q+10,q-10,q+1,q-1],`בודקים בכפל: ${ex(`${q} × ${b} = ${a}`)}`)}
+  const b=R(3,9),q=R(3,11),r=R(1,b-1),a=b*q+r,f=(x,y)=>`${x} <small>ושארית</small> ${y}`;
+  return mks(`כמה זה ${ex(a+' : '+b)}? <small>(חילוק עם שארית)</small>`,f(q,r),[f(q+1,r),f(q,r<b-1?r+1:r-1),f(q-1,r+b),f(q,b-r)],`${ex(`${b} × ${q} = ${b*q}`)}, ונשארו ${ex(`${a} − ${b*q} = ${r}`)}. השארית תמיד קטנה מ־${b}.`);
+},
+frac(){
+  const t=R(0,5);
+  if(t===0){const d=R(2,6),k=R(2,4),m=R(1,d-1);
+    return mk(`השלימו: ${ex(fr(m,d)+' = '+fr('?',d*k))}`,m*k,[m+k,m*k+1,d*k-m*k,m*k-1,d],`כופלים את המונה ואת המכנה באותו מספר, ${k}: ${ex(fr(m,d)+' = '+fr(m*k,d*k))}`)}
+  if(t===1){const d=R(2,8),m=R(1,d-1),tot=d*R(2,9),p=tot/d;
+    return mk(`כמה זה ${fr(m,d)} מתוך ${tot}?`,p*m,[p,tot-p*m,p*m+m,p+m],`${ex(`${tot} : ${d} = ${p}`)} זה ${fr(1,d)}${m>1?`, ולכן ${fr(m,d)} הם ${ex(`${p} × ${m} = ${p*m}`)}`:''}`)}
+  if(t===2){const d=R(5,12),x=R(1,d-2),y=R(1,d-1-x);
+    return mks(`כמה זה ${ex(fr(x,d)+' + '+fr(y,d))}?`,ex(fr(x+y,d)),[ex(fr(x+y,d*2)),ex(fr(x+y+1,d)),ex(fr(x+y,d-1)),ex(fr(x*y+1,d))],`כשהמכנים שווים, מחברים רק את המונים: ${ex(`${x} + ${y} = ${x+y}`)}. המכנה נשאר ${d}.`)}
+  if(t===3){const m=R(1,3);let d1=R(m+1,10),d2;do{d2=R(m+1,10)}while(d2===d1);
+    const big=Math.min(d1,d2);return mko(`איזה שבר גדול יותר?`,[ex(fr(m,d1)),ex(fr(m,d2)),'הם שווים'],d1===big?0:1,`כשהמונים שווים, השבר עם המכנה הקטן יותר גדול יותר: מחלקים לפחות חלקים, אז כל חלק גדול יותר.`)}
+  if(t===4){const d=R(4,12);let x=R(1,d-1),y;do{y=R(1,d-1)}while(y===x);
+    return mko(`איזה שבר גדול יותר?`,[ex(fr(x,d)),ex(fr(y,d)),'הם שווים'],x>y?0:1,`כשהמכנים שווים, השבר עם המונה הגדול יותר גדול יותר: ${Math.max(x,y)} חלקים זה יותר מ־${Math.min(x,y)} חלקים.`)}
+  const d=R(3,8),k=R(1,d-1);
+  return mks(`איזה חלק מהפס צבוע?`,ex(fr(k,d)),[ex(fr(d-k,d)),ex(fr(k,d+1)),ex(fr(d,k)),ex(fr(k,d-k))],`הפס מחולק ל־${d} חלקים שווים, ו־${k} מהם צבועים: ${ex(fr(k,d))}`,barSvg(k,d));
+},
+place(){
+  const t=R(0,3);
+  if(t===0){let num,s,p;do{num=R(10000,99999);s=String(num);p=R(0,4)}while(s[p]==='0'||s.split(s[p]).length>2);
+    const dg=+s[p],v=dg*10**(4-p),names=['עשרות האלפים','האלפים','המאות','העשרות','האחדות'];
+    return mk(`מה הערך של הספרה ${dg} במספר ${ex(n(num))}?`,v,[v*10,v/10,dg,v*100],`הספרה ${dg} נמצאת בטור ${names[p]}, ולכן הערך שלה ${n(v)}.`)}
+  if(t===1){const to=pick([10,100,1000]),num=R(1001,99999),a=Math.round(num/to)*to,lo=Math.floor(num/to)*to,hi=lo+to;
+    if(num%to===0)return G.place();
+    const lname={10:'האחדות',100:'העשרות',1000:'המאות'}[to],what={10:'לעשרות הקרובות',100:'למאות הקרובות',1000:'לאלפים הקרובים'}[to];
+    const dg=Math.floor(num%to/(to/10));
+    return mk(`עגלו את ${ex(n(num))} ${what}`,a,[a===lo?hi:lo,Math.round(num/(to*10))*to*10,Math.round(num/(to/10||1))*(to/10),a+to,num-num%to+to*2],`מסתכלים על ספרת ${lname}: ${dg}. ${dg>=5?'5 או יותר, ולכן מעגלים למעלה':'פחות מ־5, ולכן מעגלים למטה'}: ${ex(n(a))}`)}
+  if(t===2){const ds=shuf([1,2,3,4,5,6,7,8,9]).slice(0,4),set=new Set();
+    while(set.size<4)set.add(+shuf([...ds]).join(''));
+    const arr=[...set],big=Math.random()<.6,ans=big?Math.max(...arr):Math.min(...arr);
+    return mk(`איזה מספר ${big?'הכי גדול':'הכי קטן'}?`,ans,arr,`משווים קודם את הספרה בטור הגבוה ביותר, האלפים, ורק אם היא שווה עוברים לטור הבא.`,n)}
+  const tt=R(2,9),th=R(2,9),h=Math.random()<.35?0:R(2,9),te=R(2,9),u=R(2,9),a=+`${tt}${th}${h}${te}${u}`;
+  return mk(`איזה מספר יש בו ${tt} עשרות אלפים, ${th} אלפים, ${h} מאות, ${te} עשרות ו־${u} אחדות?`,a,[+`${tt}${th}${h}${u}${te}`,+`${th}${tt}${h}${te}${u}`,+(`${tt}${th}${h||''}${te}${u}`),+`${tt}${th}${te}${h}${u}`,a+1000],`כותבים ספרה בכל טור, משמאל לימין: ${ex(`${tt} ${th} ${h} ${te} ${u}`)} ← ${ex(n(a))}`);
+},
+order(){
+  const t=R(0,3);
+  if(t===0){const a=R(2,20),b=R(2,9),c=R(2,9),v=a+b*c;return mk(`כמה זה ${ex(`${a} + ${b} × ${c}`)}?`,v,[(a+b)*c,a*b+c,a+b+c],`קודם כפל: ${ex(`${b} × ${c} = ${b*c}`)}, ואז חיבור: ${ex(`${a} + ${b*c} = ${v}`)}`)}
+  if(t===1){const a=R(2,9),b=R(2,9),c=R(2,9),v=(a+b)*c;return mk(`כמה זה ${ex(`(${a} + ${b}) × ${c}`)}?`,v,[a+b*c,a*c+b,v+c],`קודם מה שבסוגריים: ${ex(`${a} + ${b} = ${a+b}`)}, ואז ${ex(`${a+b} × ${c} = ${v}`)}`)}
+  if(t===2){const c=R(2,9),q=R(2,9),b=c*q,a=R(b+1,b+40),v=a-q;return mk(`כמה זה ${ex(`${a} − ${b} : ${c}`)}?`,v,[(a-b)%c===0?(a-b)/c:a+q,a+q,a-b,v+1],`קודם חילוק: ${ex(`${b} : ${c} = ${q}`)}, ואז חיסור: ${ex(`${a} − ${q} = ${v}`)}`)}
+  let a,b,c,d;do{a=R(3,9);b=R(3,9);c=R(2,6);d=R(2,6)}while(a*b<=c*d);
+  const v=a*b-c*d;return mk(`כמה זה ${ex(`${a} × ${b} − ${c} × ${d}`)}?`,v,[(a*b-c)*d,a*b-c+d,v+10,a*(b-c)*d],`קודם שני התרגילים של הכפל: ${ex(`${a} × ${b} = ${a*b}`)} ו־${ex(`${c} × ${d} = ${c*d}`)}, ואז ${ex(`${a*b} − ${c*d} = ${v}`)}`);
+},
+divis(){
+  const k=pick([2,3,5,9,10]),chk=x=>k===3||k===9?` סכום הספרות של ${ex(n(x))}: ${ex(dsum(x).join(' + ')+' = '+dsum(x).reduce((p,q)=>p+q,0))}.`:'';
+  if(Math.random()<.55){
+    const yes=k*R(Math.ceil(120/k),Math.floor(9999/k)),bad=new Set();
+    if(k===9){let z;do{z=3*R(40,3333)}while(z%9===0);bad.add(z)}
+    if(k===10)bad.add(10*R(12,999)+5);
+    while(bad.size<3){const z=R(120,9999);if(z%k)bad.add(z)}
+    return mk(`איזה מספר מתחלק ב־${k} ללא שארית?`,yes,[...bad],RULE[k]+chk(yes));
+  }
+  const yes=Math.random()<.5,x=yes?k*R(Math.ceil(100/k),Math.floor(9999/k)):(()=>{let z;do{z=R(100,9999)}while(z%k===0);return z})();
+  return mko(`האם ${ex(n(x))} מתחלק ב־${k} ללא שארית?`,['כן','לא'],yes?0:1,RULE[k]+chk(x));
+},
+geo(){
+  const t=R(0,4),cm='ס״מ',sq='סמ״ר';
+  let a=R(4,15),b;do{b=R(2,12)}while(b===a);
+  if(t===0)return mk(`מה ההיקף של המלבן?`,2*(a+b),[a*b,a+b,2*a+b,2*(a+b)+2],`מחברים את כל הצלעות: ${ex(`${a} + ${b} + ${a} + ${b} = ${2*(a+b)}`)} ${cm}`,x=>x+' '+cm,rectSvg(a,b,cm));
+  if(t===1)return mk(`מה השטח של המלבן?`,a*b,[2*(a+b),a+b,a*b+a,a*(b-1)],`שטח מלבן = אורך × רוחב: ${ex(`${a} × ${b} = ${a*b}`)} ${sq} (סנטימטרים רבועים)`,x=>x+' '+sq,rectSvg(a,b,cm));
+  if(t===2){const s=R(3,12);return mk(`ההיקף של ריבוע הוא ${4*s} ${cm}. מה אורך הצלע שלו?`,s,[2*s,4*s,s+4,s*4/2+1],`לריבוע 4 צלעות שוות: ${ex(`${4*s} : 4 = ${s}`)} ${cm}`,x=>x+' '+cm)}
+  if(t===3){const c=R(0,3),d=[R(2,8)*10,90,R(11,17)*10,180][c],names=['זווית חדה','זווית ישרה','זווית קהה','זווית שטוחה'];
+    return mko(`איזו זווית בציור?`,names,c,`הזווית בציור היא ${ex(d+'°')}. חדה קטנה מ־${ex('90°')}, ישרה שווה ל־${ex('90°')}, קהה בין ${ex('90°')} ל־${ex('180°')}, שטוחה שווה ל־${ex('180°')}.`,angSvg(d))}
+  const P=2*(a+b);return mk(`ההיקף של מלבן הוא ${P} ${cm}, ואחת הצלעות ${a} ${cm}. מה אורך הצלע השנייה?`,b,[P-a,P/2,P-2*a,b+2],`חצי היקף הוא אורך ועוד רוחב: ${ex(`${P} : 2 = ${P/2}`)}, ואז ${ex(`${P/2} − ${a} = ${b}`)} ${cm}`,x=>x+' '+cm);
+},
+word(){
+  const t=R(0,6),g=pick(GIRLS),bo=pick(BOYS);
+  if(t===0){const k=R(4,9),m=R(2,6);return mk(`בכיתה של ${bo} יש ${k} שולחנות, וליד כל שולחן יושבים ${m} ילדים. כמה ילדים יושבים בכיתה?`,k*m,[k+m,k*m+m,k*m-k],ex(`${k} × ${m} = ${k*m}`))}
+  if(t===1){const b=R(3,8),q=R(4,15),a=b*q;return mk(`ל${g} יש ${a} מדבקות. היא מחלקת אותן שווה בשווה בין ${b} חברות. כמה מדבקות תקבל כל חברה?`,q,[a-b,q+1,q-1,b],ex(`${a} : ${b} = ${q}`))}
+  if(t===2){const a=R(3,9),b=R(12,25),c=R(10,a*b-5),v=a*b-c;return mk(`לחנות הגיעו ${a} ארגזים, ובכל ארגז ${b} תפוחים. עד הצהריים נמכרו ${c} תפוחים. כמה תפוחים נשארו?`,v,[a*b,a+b+c,v+10,a*b+c],`${ex(`${a} × ${b} = ${a*b}`)}, ואז ${ex(`${a*b} − ${c} = ${v}`)}`)}
+  if(t===3){const p=R(15,40),k=R(2,5),q=p+R(5,30),v=k*p+q;return mk(`כרטיס ילד לגן החיות עולה ${p} ₪, וכרטיס מבוגר עולה ${q} ₪. כמה ישלמו ${k} ילדים ומבוגר אחד?`,v,[(k+1)*p,k*(p+q),k*p,(k+1)*q],`${ex(`${k} × ${p} + ${q} = ${k*p} + ${q} = ${v}`)} ₪`,x=>x+' ₪')}
+  if(t===4){const s=R(4,7),q=R(3,8),r=R(1,s-1),a=s*q+r;return mk(`${a} ילדים יוצאים לטיול. בכל רכב יש מקום ל־${s} ילדים. כמה רכבים צריך לפחות?`,q+1,[q,q+2,r],`${ex(`${a} : ${s} = ${q}`)} ושארית ${r}. ל־${r} הילדים שנשארו צריך עוד רכב, ולכן ${q+1} רכבים.`)}
+  if(t===5){const d=pick([2,3,4,5]),p=R(10,40),tot=d*p,m=R(1,d-1);return mk(`בספר יש ${tot} עמודים. ${bo} קרא ${fr(m,d)} מהספר. כמה עמודים קרא?`,p*m,[p,tot-p*m,p*m+10,tot-p],`${ex(`${tot} : ${d} = ${p}`)}${m>1?`, ואז ${ex(`${p} × ${m} = ${p*m}`)}`:''} עמודים`)}
+  const h=R(1,2),m=R(1,11)*5,v=60*h+m;return mk(`הסרט ש${g} ראתה נמשך ${h===1?'שעה אחת':'שעתיים'} ו־${m} דקות. כמה דקות זה בסך הכול?`,v,[100*h+m,v+60,h+m,60+m===v?v+30:60+m],`בשעה יש 60 דקות: ${ex(`${h} × 60 + ${m} = ${v}`)}`,x=>x+' דקות');
+}
+};
+
+const T=[
+ {id:'mult',name:'כפל',sym:'×',d:'לוח הכפל, כפל דו־ספרתי וכפל ב־10 וב־100'},
+ {id:'div',name:'חילוק',sym:':',d:'חילוק בלי שארית ועם שארית'},
+ {id:'frac',name:'שברים',sym:'½',d:'שברים שווים, השוואה וחלק מכמות'},
+ {id:'place',name:'מספרים גדולים',sym:'10ⁿ',d:'ערך הספרה, עיגול והשוואה'},
+ {id:'order',name:'סדר פעולות',sym:'( )',d:'כפל וחילוק לפני חיבור וחיסור'},
+ {id:'divis',name:'סימני התחלקות',sym:'3|9',d:'מתחלק ב־2, 3, 5, 9 וב־10'},
+ {id:'geo',name:'גאומטריה',sym:'∠',d:'היקף ושטח של מלבן, סוגי זוויות'},
+ {id:'word',name:'בעיות מילוליות',sym:'?',d:'חשבון של חנויות, טיולים וספרים'},
+ {id:'mix',name:'טיסה מעורבת',sym:'★',d:'שאלות מכל הנושאים יחד'}
+];
+const TN=Object.fromEntries(T.map(t=>[t.id,t.name]));
+
+let best={},mute=false;
+try{best=JSON.parse(localStorage.getItem('math4-best')||'{}')||{};mute=localStorage.getItem('math4-mute')==='1'}catch(e){}
+const save=()=>{try{localStorage.setItem('math4-best',JSON.stringify(best));localStorage.setItem('math4-mute',mute?'1':'0')}catch(e){}};
+const starHtml=k=>'★'.repeat(k)+`<i>${'★'.repeat(3-k)}</i>`;
+const starsFor=s=>s>=9?3:s>=7?2:s>=5?1:0;
+
+let S={screen:'menu'};
+
+function make(topic){
+  const qs=[],seen=new Set();
+  let guard=0;
+  while(qs.length<N&&guard++<200){
+    const id=topic==='mix'?pick(T.slice(0,-1)).id:topic,q=G[id]();
+    if(seen.has(q.q))continue;seen.add(q.q);q.t=id;qs.push(q);
+  }
+  return qs;
+}
+function start(topic){S={screen:'game',topic,qs:make(topic),i:0,score:0,pick:null,res:[]};render()}
+
+let ac;
+function beep(ok){
+  if(mute)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime;
+    (ok?[660,880,1175]:[300,220]).forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=t0+i*.1;
+      o.type=ok?'triangle':'square';o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(ok?.22:.06,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.2);
+      o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.22)})}catch(e){}
+}
+
+function balloon(p){$('#bal').style.transform=`translate(${900-p*260}px,${215-p*120}px)`}
+
+function render(){
+  const sc=S.screen;
+  document.body.classList.toggle('play',sc!=='menu');
+  $('#menu').classList.toggle('hide',sc!=='menu');
+  $('#game').classList.toggle('hide',sc!=='game');
+  $('#end').classList.toggle('hide',sc!=='end');
+  $('#back').classList.toggle('hide',sc==='menu');
+  $('#snd').textContent=mute?'צליל: כבוי':'צליל: פועל';
+  if(sc==='menu'){
+    $('#grid').innerHTML=T.map(t=>`<button class="topic${t.id==='mix'?' mix':''}" data-t="${t.id}"><span class="sym">${t.sym}</span><b>${t.name}</b><small>${t.d}</small><span class="stars" aria-label="${best[t.id]||0} כוכבים">${starHtml(best[t.id]||0)}</span></button>`).join('');
+    balloon(.38);return;
+  }
+  if(sc==='game'){
+    const q=S.qs[S.i];
+    $('#tg').textContent=`${TN[q.t]} · שאלה ${S.i+1} מתוך ${N}`;
+    $('#dots').innerHTML=S.qs.map((_,i)=>`<span class="${S.res[i]===true?'ok':S.res[i]===false?'no':''}${i===S.i?' now':''}"></span>`).join('');
+    $('#q').innerHTML=q.q;
+    $('#fig').innerHTML=q.fig||'';
+    $('#opts').style.gridTemplateColumns=q.o.length===3?'repeat(3,minmax(0,1fr))':'';
+    $('#opts').innerHTML=q.o.map((o,i)=>{let c='op';if(S.pick!==null){if(i===q.a)c+=' ok';else if(i===S.pick)c+=' no';else c+=' dim'}
+      return `<button class="${c}" data-i="${i}" ${S.pick!==null?'disabled':''}>${o}</button>`}).join('');
+    const fb=$('#fb');
+    if(S.pick===null)fb.classList.add('hide');
+    else{const ok=S.pick===q.a;fb.className=ok?'ok':'no';
+      $('#fbt').textContent=ok?pick(['כל הכבוד!','מצוין!','נכון מאוד!','בדיוק!','יפה מאוד!']):'כמעט! התשובה הנכונה מסומנת בירוק.';
+      $('#fbw').innerHTML=q.why;$('#next').textContent=S.i===N-1?'לסיכום':'הבא'}
+    balloon(.08+S.score/N*.92);return;
+  }
+  const k=starsFor(S.score);
+  $('#bigstars').innerHTML=starHtml(k);
+  $('#endt').textContent=['ננסה שוב? הכדור עוד יגיע לשמיים','יפה! הכדור בדרך למעלה','מצוין! טיסה גבוהה','מושלם! הגעתם לפסגה'][k];
+  $('#ends').textContent=`ענית נכון על ${S.score} מתוך ${N} שאלות בנושא ${TN[S.topic]}.`;
+  const bad=S.qs.filter((q,i)=>S.res[i]===false);
+  $('#review').innerHTML=bad.length?`<h3>כדאי לחזור על השאלות האלה</h3><ul>${bad.map(q=>`<li><div>${q.q} <b>${q.o[q.a]}</b></div><small>${q.why}</small></li>`).join('')}</ul>`:'';
+  balloon(.08+S.score/N*.92);
+}
+
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.topic');if(b)start(b.dataset.t)});
+function choose(i){
+  if(S.screen!=='game'||S.pick!==null)return;
+  const q=S.qs[S.i];if(i<0||i>=q.o.length)return;
+  S.pick=i;const ok=i===q.a;S.res[S.i]=ok;if(ok)S.score++;
+  beep(ok);render();$('#qc').classList.remove('pop');void $('#qc').offsetWidth;if(ok)$('#qc').classList.add('pop');
+  $('#next').focus({preventScroll:true});
+}
+function next(){
+  if(S.pick===null)return;
+  if(S.i<N-1){S.i++;S.pick=null}
+  else{S.screen='end';if(S.score>=0){best[S.topic]=Math.max(best[S.topic]||0,starsFor(S.score));save()}}
+  render();window.scrollTo({top:0,behavior:'smooth'});
+}
+$('#opts').addEventListener('click',e=>{const b=e.target.closest('.op');if(b)choose(+b.dataset.i)});
+$('#next').addEventListener('click',next);
+$('#again').addEventListener('click',()=>start(S.topic));
+$('#home').addEventListener('click',()=>{S={screen:'menu'};render()});
+$('#back').addEventListener('click',()=>{S={screen:'menu'};render()});
+$('#snd').addEventListener('click',()=>{mute=!mute;save();render()});
+document.addEventListener('keydown',e=>{
+  if(S.screen!=='game')return;
+  if(/^[1-4]$/.test(e.key))choose(+e.key-1);
+  else if(e.key==='Enter'&&S.pick!==null&&document.activeElement?.id!=='next'){e.preventDefault();next()}
+});
+
+$('#stars').innerHTML=Array.from({length:40},(_,i)=>`<circle cx="${(i*397)%1600}" cy="${(i*131)%170+8}" r="${i%3?1.4:2.2}"/>`).join('');
+$('#clouds').innerHTML=[[300,95,1],[880,58,.8],[1340,105,1.1],[640,160,.6],[1150,40,.7]].map(([x,y,s])=>`<g transform="translate(${x} ${y}) scale(${s})"><ellipse cx="0" cy="0" rx="46" ry="20"/><ellipse cx="-30" cy="6" rx="30" ry="15"/><ellipse cx="28" cy="-8" rx="32" ry="22"/><ellipse cx="50" cy="8" rx="26" ry="13"/></g>`).join('');
+$('#trees').innerHTML=[[120,236],[160,232],[430,244],[690,236],[740,240],[1060,246],[1290,242],[1330,240],[1500,232]].map(([x,y])=>`<rect x="${x-3}" y="${y-6}" width="6" height="14" fill="#6b4a2b"/><circle cx="${x}" cy="${y-16}" r="14" fill="var(--tree)"/><circle cx="${x-4}" cy="${y-20}" r="6" fill="#fff" opacity=".12"/>`).join('');
+$('#houses').innerHTML=[[260,270,'#ff5a5f'],[310,272,'#ffd23f'],[1180,262,'#ff5a5f'],[860,268,'#fff']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="30" height="22" fill="${c}"/><path d="M${x-4} ${y}L${x+15} ${y-16}L${x+34} ${y}Z" fill="#8a3b2e"/><rect x="${x+11}" y="${y+9}" width="8" height="13" fill="#5a3a22"/>`).join('');
+
+function boot(d){if(d&&d.screen&&(d.screen==='menu'||d.qs))S=d;render()}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
