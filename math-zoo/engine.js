@@ -69,7 +69,13 @@ function confetti(n = 50, x = .5, y = .45) {
 function fxLoop() {
   const cv = $('#fx'), g = cv.getContext('2d'); g.clearRect(0, 0, cv.width, cv.height);
   FX.parts = FX.parts.filter(p => p.life-- > 0 && p.y < cv.height + 20);
-  for (const p of FX.parts) { p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.a += p.va; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.globalAlpha = Math.min(1, p.life / 30); g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore(); }
+  for (const p of FX.parts) {
+    p.vy += p.g ?? .35; p.vx *= p.dot ? .965 : .99; if (p.dot) p.vy *= .965; p.x += p.vx; p.y += p.vy;
+    g.fillStyle = p.c; g.globalAlpha = Math.min(1, p.life / 30);
+    if (p.dot) { g.beginPath(); g.arc(p.x, p.y, p.w, 0, 6.283); g.fill(); continue; }
+    p.a += p.va; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+  }
+  g.globalAlpha = 1;
   FX.raf = FX.parts.length ? requestAnimationFrame(fxLoop) : 0;
 }
 
@@ -158,7 +164,7 @@ function animalArray(rows, cols, sp) { return `<div class="arr" style="grid-temp
 function vsubHTML(st) {
   const L = st.L, cls = j => (j === st.hi ? 'hi' : '') + (st.pulse === j ? ' pulse' : '');
   let h = `<div class="vs" dir="ltr" style="grid-template-columns:repeat(${L + 1},var(--vc))"><span></span>`;
-  for (let j = L - 1; j >= 0; j--) { const hs = st.hist[j].slice(1, -1); h += `<span class="vb ${cls(j)}">${hs.map(v => `<s>${v}</s>`).join('')}${st.hist[j].length ? `<b>${st.top[j]}</b>` : ''}</span>`; }
+  for (let j = L - 1; j >= 0; j--) { const hs = st.hist[j].slice(1, -1); h += `<span class="vb ${cls(j)}" data-c="${j}">${hs.map(v => `<s>${v}</s>`).join('')}${st.hist[j].length ? `<b>${st.top[j]}</b>` : ''}</span>`; }
   h += '<span></span>';
   for (let j = L - 1; j >= 0; j--) h += `<button class="vt ${cls(j)} ${st.hist[j].length ? 'x' : ''}" data-c="${j}" aria-label="ספרת ${COLN[j]}: ${st.top[j]}">${st.orig[j]}</button>`;
   h += '<span class="vm">−</span>';
@@ -228,7 +234,7 @@ function say(html, mood) {
   const b = $('#bubble'); if (!b) return; b.innerHTML = mathify(html); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   if (mood) buddyMood(mood);
 }
-function buddyMood(m) { const b = $('#buddy'); if (!b) return; b.innerHTML = face(P.buddy, m); b.classList.remove('jump', 'tilt'); void b.offsetWidth; if (m === 'happy') b.classList.add('jump'); else if (m === 'think') b.classList.add('tilt'); }
+function buddyMood(m) { const b = $('#buddy'); if (!b) return; b.innerHTML = animal(P.buddy, m, m === 'happy' ? 'cheer' : m === 'think' ? 'think' : ''); }
 
 const API = {
   say: (t, m) => say(t, m),
@@ -314,8 +320,10 @@ C.blocks = {
         const i = +s.dataset.s; if (sticks[i]) return;
         if (phase === 'units') {
           if (free >= bu - rc) { api.say('יש מספיק קוביות. לא צריך לפרוט עוד, אפשר להוריד קוביות.'); return; }
+          const sr = s.getBoundingClientRect();
           sticks.splice(i, 1); cubes.forEach(x => x.n = 0); for (let k = 0; k < 10; k++) cubes.push({ g: 0, n: 2 }); SFX.step();
-          draw(); cubes.forEach(x => { if (x.n === 2) x.n = 1; }); api.say(`פרטת עשרת! עכשיו יש ${cubes.filter(x => !x.g).length} קוביות ו־${sticks.length} מקלות. הורידי ${bu - rc} קוביות.`, 'happy'); return;
+          draw(); cubes.forEach(x => { if (x.n === 2) x.n = 1; });
+          box.querySelectorAll('.cube.in').forEach((c, k) => flipFrom(c, sr, { fy: sr.top + (k + .5) * sr.height / 10, delay: k * 55, s0: .55, d: 560 })); api.say(`פרטת עשרת! עכשיו יש ${cubes.filter(x => !x.g).length} קוביות ו־${sticks.length} מקלות. הורידי ${bu - rc} קוביות.`, 'happy'); return;
         }
         sticks[i] = 1; rs++; SFX.tap(); draw();
         if (rs === bt) { api.say(`מצוין! נשארו ${sticks.filter(x => !x).length} מקלות ו־${cubes.filter(x => !x.g).length} קוביות.`, 'happy'); api.done(); }
@@ -348,7 +356,8 @@ C.deal = {
     const btn = () => {
       const a = api.acts(`<button class="btn main" id="dealbtn">${p.btn || 'תני לכל אחד אחד'}</button>`);
       a.querySelector('#dealbtn').onclick = () => {
-        if (left < p.k) return; left -= p.k; got = got.map(x => x + 1); SFX.tap(); fresh = true; draw();
+        if (left < p.k) return; const br = box.querySelector('.bowl .items').getBoundingClientRect(); left -= p.k; got = got.map(x => x + 1); SFX.tap(); fresh = true; draw();
+        box.querySelectorAll('.plate').forEach((pl, h) => flipFrom(pl.lastElementChild, br, { delay: h * 80, arc: 26, s0: .9 }));
         if (left < p.k) { api.acts(''); setTimeout(() => { api.say(left ? `נשארו ${left}. זה לא מספיק כדי לתת לכל אחד עוד אחד, ולכן ${left} זו <b>השארית</b>.` : 'חילקנו הכול, שווה בשווה!', 'happy'); api.done(); }, 350); }
       };
     };
@@ -426,9 +435,10 @@ C.vsub = {
       if (!need()) { API.miss('borrow-unneeded', `בטור ${COLN[j]} לא צריך לפרוט: ${st.top[j]} ${st.top[j] === st.bot[j] ? 'שווה ל' : 'גדול מ'}־${st.bot[j] ?? 0}.`); return; }
       if (st.top[k] === 0) { st.pulse = target(); draw(); api.say(`בטור ${COLN[k]} יש 0. אין ממנו מה לקחת, אז הולכים עוד טור שמאלה.`); return; }
       if (!chainOk(k)) { API.miss('borrow-wrong', `פורטים מהשכן הכי קרוב: הטור שמשמאל לטור ${COLN[j]}.`); st.pulse = j + 1; draw(); return; }
+      const donor = box.querySelector(`.vt[data-c="${k}"]`).getBoundingClientRect(), flyTen = () => { flipFrom(box.querySelector(`.vb[data-c="${k - 1}"] b`), donor, { s0: .7, arc: 22, d: 620 }); const nb = box.querySelector(`.vb[data-c="${k}"] b`); if (nb && nb.animate && !reduced()) nb.animate([{ transform: 'scale(1.7)' }, { transform: 'none' }], { duration: 380, easing: 'ease-out' }); };
       lend(st, k); SFX.step();
-      if (k - 1 === j) { phase = 'type'; didBorrow = true; st.pulse = -1; draw(); api.say(`פרטת! עכשיו בטור ${COLN[j]} יש <b>${st.top[j]}</b>, ובטור ${COLN[k]} נשאר <b>${st.top[k]}</b>. כמה זה ${st.top[j]} − ${st.bot[j]}?`, 'happy'); }
-      else { st.pulse = k - 1; draw(); api.say(`יפה! עכשיו יש 10 בטור ${COLN[k - 1]}. לחצי עליו כדי לפרוט ממנו עשרת לטור ${COLN[j]}.`, 'happy'); }
+      if (k - 1 === j) { phase = 'type'; didBorrow = true; st.pulse = -1; draw(); flyTen(); api.say(`פרטת! עכשיו בטור ${COLN[j]} יש <b>${st.top[j]}</b>, ובטור ${COLN[k]} נשאר <b>${st.top[k]}</b>. כמה זה ${st.top[j]} − ${st.bot[j]}?`, 'happy'); }
+      else { st.pulse = k - 1; draw(); flyTen(); api.say(`יפה! עכשיו יש 10 בטור ${COLN[k - 1]}. לחצי עליו כדי לפרוט ממנו עשרת לטור ${COLN[j]}.`, 'happy'); }
     }
     function typeDigit(v) {
       const t = st.top[j], b = st.bot[j] ?? 0, s = box.querySelector(`.vr[data-c="${j}"]`);
@@ -559,7 +569,11 @@ function useHint() {
 }
 function addCoins(n) {
   P.coins += n; RT.coins += n; SFX.coin();
-  const c = $('#coins'); if (c) { c.querySelector('b').textContent = P.coins; c.classList.remove('bump'); void c.offsetWidth; c.classList.add('bump'); c.insertAdjacentHTML('beforeend', `<span class="plus">+${n}</span>`); setTimeout(() => c.querySelector('.plus')?.remove(), 1100); }
+  flyCoins(n, () => {
+    const c = $('#coins'); if (!c) return;
+    c.querySelector('b').textContent = P.coins; bumpCoins();
+    c.insertAdjacentHTML('beforeend', `<span class="plus">+${n}</span>`); setTimeout(() => c.querySelector('.plus')?.remove(), 1100);
+  });
 }
 function questionDone() {
   clearInput(); $('#acts').innerHTML = '';
@@ -574,6 +588,7 @@ function questionDone() {
   else { clean ? SFX.ok() : SFX.ok(); confetti(clean ? 45 : 20, .5, .35); }
   // אחרי שאלה שנעזרה בה: עוד שאלה אחת מאותו סוג, פעם אחת בסיבוב
   if (!clean && !RT.extra && RT.q.gi != null) { RT.extra = true; RT.round.splice(RT.qi + 1, 0, Object.assign(RT.lv.gen(RT.q.gi, RT.r || 0), { again: true })); }
+  try { navigator.vibrate && navigator.vibrate(clean ? 25 : 12); } catch (e) { }
   say(msg, 'happy'); paintTrail(true); saveP();
   $('#acts').innerHTML = `<button class="btn main big" id="nextq">${RT.qi === RT.round.length - 1 ? 'לסיכום!' : 'המשך'}</button>`;
   RT.waitNext = () => { RT.waitNext = null; RT.qi++; if (RT.qi < RT.round.length) nextQ(); else roundDone(); };

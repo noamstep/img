@@ -10,7 +10,12 @@ function nextLevel(L) { const ws = LEVELS.filter(l => l.w === L.w); return ws[ws
 function zooPrice() { return 15 + 5 * Math.max(0, P.zoo.length - 1); }
 function coinsChip() { return `<span class="coins" id="coins">${COIN}<b>${P.coins}</b></span>`; }
 
+let ZT = [];
+const LOCK = '<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3" fill="currentColor"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>';
+SFX.boop = i => tone([[430 + (i % 8) * 55, 0, .09], [640 + (i % 8) * 55, .07, .16]], 'sine', .12);
+SFX.pop = () => tone([[300, 0, .08], [900, .05, .2]], 'triangle', .14);
 function go(s, arg) {
+  ZT.forEach(clearTimeout); ZT = [];
   try { speechSynthesis.cancel(); } catch (e) { }
   clearInput(); RT.waitNext = null; document.body.dataset.screen = s; closeModal();
   SCR[s](arg); window.scrollTo(0, 0);
@@ -22,57 +27,79 @@ const SCR = {};
 
 SCR.welcome = () => {
   let pickB = P.buddy || 'lion';
-  app().innerHTML = `<div class="hero">${jungleSvg()}<div class="herofaces">${BUDDIES.map(b => face(b, 'happy')).join('')}</div></div>
+  const title = 'גן החיות של החשבון'; let k = 0;
+  app().innerHTML = `<div class="hero">${jungleSvg()}<div class="herofaces">${BUDDIES.map((b, i) => `<div class="hf" style="--i:${i}">${animal(b, 'happy', 'wave')}</div>`).join('')}</div></div>
   <main class="wrap"><div class="card wcard">
-    <h1>גן החיות של החשבון</h1>
-    <p class="lead">משחק שמלמד חיסור, חילוק ושברים, צעד אחרי צעד. על כל הצלחה מקבלים מטבעות, ואיתם מאמצים חיות לגן החיות.</p>
+    <h1 class="drop" aria-label="${title}">${title.split(' ').map(w => `<span class="wd">${[...w].map(ch => `<span style="--k:${k++}">${ch}</span>`).join('')}</span>`).join(' ')}</h1>
+    <p class="lead">לומדים חיסור, חילוק ושברים, צעד אחרי צעד. על כל הצלחה מקבלים מטבעות, ואיתם מאמצים חיות לגן החיות.</p>
     <label for="nm">איך קוראים לך?</label>
     <input id="nm" maxlength="14" autocomplete="off" placeholder="השם שלך" value="${esc(P.name)}">
     <p class="lab2">בחרי חבר שילווה אותך:</p>
-    <div class="budpick">${BUDDIES.map(b => `<button class="bp ${b === pickB ? 'on' : ''}" data-b="${b}">${face(b)}<span>${SPECIES[b].name}</span></button>`).join('')}</div>
+    <div class="budpick">${BUDDIES.map(b => `<button class="bp ${b === pickB ? 'on' : ''}" data-b="${b}">${animal(b, b === pickB ? 'happy' : '')}<span>${SPECIES[b].name}</span></button>`).join('')}</div>
     <button class="btn main big" id="startb">יוצאים לדרך!</button>
   </div></main>`;
-  $('.budpick').onclick = e => { const b = e.target.closest('.bp'); if (!b) return; pickB = b.dataset.b; document.querySelectorAll('.bp').forEach(x => x.classList.toggle('on', x === b)); SFX.tap(); };
+  $('.budpick').onclick = e => {
+    const b = e.target.closest('.bp'); if (!b) return; pickB = b.dataset.b;
+    document.querySelectorAll('.bp').forEach(x => { x.classList.toggle('on', x === b); x.querySelector('.ani').outerHTML = animal(x.dataset.b, x === b ? 'happy' : '', x === b ? 'cheer' : ''); });
+    SFX.boop(BUDDIES.indexOf(pickB));
+  };
   $('#startb').onclick = () => {
     const v = $('#nm').value.trim();
     if (!v) { shake($('#nm')); $('#nm').focus(); return; }
-    P.name = v.slice(0, 14); P.buddy = pickB; if (!P.zoo.includes(pickB)) P.zoo.unshift(pickB); saveP(); SFX.great(); go('map');
+    P.name = v.slice(0, 14); P.buddy = pickB; if (!P.zoo.includes(pickB)) P.zoo.unshift(pickB); saveP(); SFX.great(); confetti(90, .5, .5); go('map');
   };
 };
 
 SCR.map = () => {
   const w = P.world || 'sub', dn = P.daily.d === today() ? P.daily.n : 0;
   const ws = LEVELS.filter(l => l.w === w);
-  const rec = ws.find(l => unlocked(l) && (P.stars[l.id] || 0) < 2);
+  const rec = ws.find(l => unlocked(l) && (P.stars[l.id] || 0) < 2) || ws[ws.length - 1], ri = ws.indexOf(rec);
+  const H = 118, XS = [50, 76, 50, 24], pts = ws.map((l, i) => [XS[i % 4], i * H + 74]), hh = ws.length * H + 44;
+  const seg = n => { let d = `M${pts[0][0]} ${pts[0][1]}`; for (let i = 1; i <= n; i++) d += `C${pts[i - 1][0]} ${pts[i - 1][1] + H / 2},${pts[i][0]} ${pts[i][1] - H / 2},${pts[i][0]} ${pts[i][1]}`; return d; };
+  const budPos = i => ({ left: `calc(${pts[i][0]}% ${pts[i][0] >= 50 ? '+' : '-'} 56px)`, top: `${pts[i][1] + 36}px` });
+  const canZoo = P.coins >= zooPrice() && P.zoo.length < ZOO_ORDER.length, bp = budPos(ri);
   app().innerHTML = `<header class="top">${jungleSvg()}<div class="topin wrap">
-      <div class="hello"><div class="bigbud">${face(P.buddy, 'happy')}</div><div><h1>היי ${nm()}!</h1><p>${dn >= 3 ? 'השלמת את היעד של היום. אלופה!' : `היעד של היום: 3 סיבובים. עשית ${dn}.`}</p></div></div>
+      <div class="hello"><div class="bigbud track">${animal(P.buddy, 'happy', 'wave')}</div><div><h1>היי ${nm()}!</h1><p>${dn >= 3 ? 'השלמת את היעד של היום. אלופה!' : `היעד של היום: 3 סיבובים. עשית ${dn}.`}</p></div></div>
       <div class="tools">${coinsChip()}<button class="chip" id="snd">${P.sound ? 'צליל: פועל' : 'צליל: כבוי'}</button></div>
     </div></header>
   <main class="wrap">
     <div class="daily"><div class="dg">${[0, 1, 2].map(i => `<span class="${i < dn ? 'on' : ''}"></span>`).join('')}</div><span>יעד יומי</span>${P.days.streak > 1 ? `<span class="days">${P.days.streak} ימים ברצף</span>` : ''}</div>
+    <button class="zoobanner ${canZoo ? 'can' : ''}" id="zoob"><span class="zb3">${P.zoo.slice(-3).map(z => face(z, 'happy')).join('')}</span><span class="zbt"><b>גן החיות שלי</b><small>${canZoo ? 'יש לך מספיק מטבעות לאמץ חיה חדשה!' : `${P.zoo.length} מתוך ${ZOO_ORDER.length} חיות כבר גרות בו`}</small></span><span class="zgo">${canZoo ? GIFT : ''}</span></button>
     <div class="tabs" role="tablist">${WORLDS.map(x => `<button class="tab ${x.id === w ? 'on' : ''} w-${x.id}" data-w="${x.id}" role="tab" aria-selected="${x.id === w}">${face(x.sp)}<b>${x.name}</b><small>${x.d}</small></button>`).join('')}</div>
-    <ol class="path w-${w}">${ws.map((l, i) => {
-      const u = unlocked(l), s = P.stars[l.id] || 0;
-      return `<li><button class="node ${u ? '' : 'lock'} ${l === rec ? 'next' : ''} ${s ? 'played' : ''}" data-l="${l.id}" ${u ? '' : 'aria-disabled="true"'}><span class="num">${i + 1}</span><span class="nt"><b>${l.name}</b><small>${u ? l.goal : 'נפתח אחרי השלב הקודם'}</small></span>${starRow(s)}</button></li>`;
-    }).join('')}</ol>
-    <div class="foot"><button class="btn" id="zoob">${face(P.zoo[P.zoo.length - 1] || P.buddy)}גן החיות שלי (${P.zoo.length})</button><button class="btn ghost" id="parb">אזור הורים</button></div>
+    <div class="trailmap w-${w}" style="height:${hh}px">
+      <svg class="trailsvg" viewBox="0 0 100 ${hh}" preserveAspectRatio="none" aria-hidden="true"><path class="tp0" d="${seg(ws.length - 1)}"/><path class="tpd" d="${seg(ws.length - 1)}"/>${ri > 0 ? `<path class="tp1" d="${seg(ri)}"/>` : ''}</svg>
+      ${ws.slice(0, -1).map((l, i) => `<div class="dec" style="left:${(pts[i][0] + pts[i + 1][0]) / 2 > 50 ? 10 : 90}%;top:${pts[i][1] + H / 2}px">${DECOR[WORLD_DECOR[w][i % 3]]}</div>`).join('')}
+      ${ws.map((l, i) => {
+        const u = unlocked(l), st = P.stars[l.id] || 0, [x, y] = pts[i], L = x >= 50;
+        return `<button class="tnode ${u ? '' : 'lock'} ${l === rec ? 'next' : ''} ${st === 3 ? 'gold' : ''}" data-l="${l.id}" style="left:${x}%;top:${y}px" aria-label="שלב ${i + 1}: ${l.name}${u ? '' : ' (נעול)'}">${u ? i + 1 : LOCK}</button>
+        ${st ? `<div class="tstars" style="left:${x}%;top:${y + 34}px">${starRow(st)}</div>` : ''}
+        <button class="tlab ${L ? 'L' : 'R'} ${u ? '' : 'lock'}" data-l="${l.id}" tabindex="-1" style="top:${y}px;${L ? `right:calc(${100 - x}% + 46px);max-width:calc(${x}% - 52px)` : `left:calc(${x}% + 46px);max-width:calc(${100 - x}% - 52px)`}"><b>${l.name}</b>${l === rec ? `<small>${l.goal}</small>` : ''}</button>`;
+      }).join('')}
+      <div class="mapbud track" id="mapbud" style="left:${bp.left};top:${bp.top}">${animal(P.buddy, 'happy')}</div>
+    </div>
+    <div class="foot"><button class="btn ghost" id="parb">אזור הורים</button></div>
   </main>`;
   $('.tabs').onclick = e => { const t = e.target.closest('.tab'); if (!t) return; P.world = t.dataset.w; saveP(); SFX.tap(); go('map'); };
-  $('.path').onclick = e => {
-    const n = e.target.closest('.node'); if (!n) return; const L = LV[n.dataset.l];
-    if (!unlocked(L)) { shake(n); return; }
-    SFX.tap(); go('level', L.id);
+  let busy = false;
+  $('.trailmap').onclick = e => {
+    const n = e.target.closest('[data-l]'); if (!n || busy) return; const L = LV[n.dataset.l], i = ws.indexOf(L), node = $(`.tnode[data-l="${L.id}"]`);
+    if (!unlocked(L)) { shake(node); SFX.no(); const lab = $(`.tlab[data-l="${L.id}"]`); if (!lab.querySelector('small')) lab.insertAdjacentHTML('beforeend', '<small>נפתח אחרי השלב הקודם</small>'); return; }
+    busy = true; SFX.tap();
+    const b = $('#mapbud'), t = budPos(i), far = i !== ri && !reduced();
+    if (far) { pose(b, 'walk'); b.style.left = t.left; b.style.top = t.top; } else pose(b, 'cheer');
+    ZT.push(setTimeout(() => go('level', L.id), far ? 760 : 420));
   };
   $('#snd').onclick = () => { P.sound = !P.sound; saveP(); go('map'); };
   $('#zoob').onclick = () => go('zoo');
   $('#parb').onclick = () => go('parent');
+  const nx = $('.tnode.next'); if (nx && ri > 2) nx.scrollIntoView({ block: 'center' });
 };
 
 SCR.level = id => {
   const L = LV[id], s = P.stars[id] || 0, seen = P.seen[id];
   app().innerHTML = `<div class="bar0 wrap"><button class="chip" id="back">חזרה למפה</button>${coinsChip()}</div>
   <main class="wrap"><div class="card lvcard w-${L.w}">
-    <div class="lvface">${face(WN[L.w].sp, 'happy')}</div>
+    <div class="lvface track">${animal(WN[L.w].sp, 'happy', 'wave')}</div>
     <h1>${L.name}</h1><p class="lead">${L.goal}</p>${starRow(s, true)}
     <p class="small">${P.rounds[id] ? `שיחקת ${P.rounds[id]} ${P.rounds[id] === 1 ? 'סיבוב' : 'סיבובים'}.` : 'בכל סיבוב 5 שאלות. אפשר לבקש רמז בכל רגע.'}</p>
     <div class="row">${seen ? `<button class="btn main big" id="playb">לתרגול</button><button class="btn" id="lesb">לראות שוב את השיעור</button>` : `<button class="btn main big" id="lesb">מתחילים בשיעור קצר</button>`}</div>
@@ -87,12 +114,17 @@ SCR.lesson = ({ id, i }) => {
   app().innerHTML = `<div class="bar0 wrap"><button class="chip" id="back">חזרה</button><b class="lt">${L.name}</b><span class="ldots">${L.lesson.map((_, k) => `<span class="${k === i ? 'on' : k < i ? 'done' : ''}"></span>`).join('')}</span></div>
   <main class="wrap"><div class="card lescard">
     <div class="lvis">${(typeof c.v === 'function' ? c.v() : c.v) || ''}</div>
-    <div class="ltext"><div class="lbud">${face(P.buddy, 'happy')}</div><p>${mathify(c.x)}</p><button class="spk" id="spk" aria-label="הקראה">${SPK}</button></div>
+    <div class="ltext"><div class="lbud track">${animal(P.buddy, 'happy')}</div><p>${mathify(c.x)}</p><button class="spk" id="spk" aria-label="הקראה">${SPK}</button></div>
     <div class="row">${i > 0 ? '<button class="btn" id="prev">הקודם</button>' : ''}<button class="btn main big" id="nextb">${last ? 'בואי נתרגל!' : 'הבא'}</button></div>
   </div></main>`;
   $('#back').onclick = () => go('level', id);
   $('#spk').onclick = () => speakHtml(c.x);
   if (i > 0) $('#prev').onclick = () => go('lesson', { id, i: i - 1 });
+  // השיעור זז: המקל מתפרק, העשרת עפה לטור שלה, האגוזים נוחתים בצלחות
+  const vis = $('.lvis'), fx = c.fx;
+  if (fx === 'break') { const st = vis.querySelector('.sticks').getBoundingClientRect(), from = { left: st.left - 28, top: st.top, width: 20, height: st.height }; vis.querySelectorAll('.cube.new').forEach((q, k) => flipFrom(q, from, { fy: st.top + (k + .5) * st.height / 10, delay: 350 + k * 70, s0: .55, d: 600 })); }
+  else if (Array.isArray(fx) && fx[0] === 'ten') flipFrom(vis.querySelector(`.vb[data-c="${fx[1]}"] b`), vis.querySelector(`.vt[data-c="${fx[1] + 1}"]`).getBoundingClientRect(), { delay: 350, s0: .7, arc: 24, d: 700 });
+  else if (fx === 'deal') { const br = vis.querySelector('.bowl').getBoundingClientRect(); vis.querySelectorAll('.plate').forEach((pl, h) => flipFrom(pl.lastElementChild, br, { delay: 350 + h * 130, arc: 28, s0: .9, d: 600 })); }
   $('#nextb').onclick = () => { SFX.step(); if (last) { P.seen[id] = 1; saveP(); startRound(id); } else go('lesson', { id, i: i + 1 }); };
   RT.waitNext = () => $('#nextb').click();
 };
@@ -108,7 +140,7 @@ SCR.play = () => {
   app().innerHTML = `<div class="play w-${L.w}">
     <div class="pbar wrap"><button class="chip x" id="quit" aria-label="יציאה">יציאה</button><div class="trail" id="trail"></div><span class="streak" id="streak"></span>${coinsChip()}</div>
     <div class="wrap pmain">
-      <div class="buddyrow"><div class="buddy" id="buddy">${face(P.buddy)}</div><div class="bubble" id="bubble" aria-live="polite"></div><button class="spk" id="spk" aria-label="הקראה">${SPK}</button></div>
+      <div class="buddyrow"><div class="buddy track" id="buddy">${animal(P.buddy)}</div><div class="bubble" id="bubble" aria-live="polite"></div><button class="spk" id="spk" aria-label="הקראה">${SPK}</button></div>
       <div class="work" id="work"></div>
     </div>
     <div class="dock"><div class="actsrow"><div class="acts" id="acts"></div><button class="btn hint" id="hintb">רמז</button></div>
@@ -142,16 +174,17 @@ SCR.done = ({ clean, total, stars, bonus, daily, newLv, first }) => {
   const L = RT.lv, nx = nextLevel(L), brk = P.sinceBreak >= 2;
   const titles = ['', 'סיימת את הסיבוב!', 'כמעט מושלם!', 'מושלם! שלושה כוכבים!'];
   app().innerHTML = `<main class="wrap"><div class="card donecard w-${L.w}">
-    <div class="dbud">${face(P.buddy, 'happy')}</div>
+    <div class="dbud">${animal(P.buddy, 'happy', 'dance')}</div>
     ${starRow(stars, true)}
     <h1>${titles[stars]}</h1>
     <p class="lead">${nm()}, ענית נכון מהניסיון הראשון על ${clean} מתוך ${total}. ${clean < total ? 'וגם בשאלות שנעזרת בהן, למדת משהו חדש.' : ''}</p>
     <div class="gains"><span>${COIN} +${RT.coins + bonus} מטבעות</span>${first ? '<span>בונוס שלב ראשון: +10</span>' : ''}${daily ? '<span>השלמת את היעד היומי: +5</span>' : ''}${newLv ? `<span class="new">נפתח שלב חדש: ${newLv.name}</span>` : ''}</div>
     ${stars < 3 ? '<p class="small">כדי לקבל שלושה כוכבים: כל התשובות נכונות מהניסיון הראשון, בלי רמזים.</p>' : ''}
-    ${P.coins >= zooPrice() ? `<button class="btn zoo" id="toZoo">${face(ZOO_ORDER.find(z => !P.zoo.includes(z)) || 'lion')}יש לך מספיק מטבעות לאמץ חיה!</button>` : ''}
+    ${P.coins >= zooPrice() && P.zoo.length < ZOO_ORDER.length ? `<button class="btn zoo" id="toZoo">${GIFT}יש לך מספיק מטבעות לאמץ חיה!</button>` : ''}
     <div class="row">${brk ? '<button class="btn main big" id="brk">הפסקת תנועה קצרה</button>' : ''}<button class="btn ${brk ? '' : 'main big'}" id="again">עוד סיבוב</button>${nx && unlocked(nx) ? `<button class="btn" id="nextl">לשלב הבא</button>` : ''}<button class="btn ghost" id="tomap">למפה</button></div>
   </div></main>`;
-  SFX.win(); confetti(140, .5, .25); setTimeout(() => confetti(80, .2, .35), 400); setTimeout(() => confetti(80, .8, .35), 700);
+  SFX.win(); confetti(140, .5, .25); fireworks(stars + 3);
+  for (let i = 0; i < stars; i++) ZT.push(setTimeout(() => SFX.pop(), 250 * i + 150));
   $('#again').onclick = () => startRound(L.id);
   $('#tomap').onclick = () => go('map');
   if ($('#nextl')) $('#nextl').onclick = () => go('level', nx.id);
@@ -168,7 +201,7 @@ SCR.brk = id => {
   const m = pick(MOVES);
   app().innerHTML = `<main class="wrap"><div class="card brkcard">
     <h1>הפסקת חיות!</h1>
-    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" stroke-width="8"/><circle class="rg" cx="60" cy="60" r="54" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/></svg><div class="rface">${face(m[1], 'happy')}</div></div>
+    <div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="none" stroke="var(--line)" stroke-width="8"/><circle class="rg" cx="60" cy="60" r="54" fill="none" stroke="var(--acc)" stroke-width="8" stroke-linecap="round" pathLength="100" stroke-dasharray="100" transform="rotate(-90 60 60)"/></svg><div class="rface">${animal(m[1], 'happy', 'dance')}</div></div>
     <p class="lead">${m[2]}</p>
     <p class="small">הפסקה קטנה עוזרת למוח להתרכז אחר כך.</p>
     <div class="row"><button class="btn main big" id="did">סיימתי!</button></div>
@@ -176,20 +209,50 @@ SCR.brk = id => {
   $('#did').onclick = () => { P.sinceBreak = 0; P.coins += 2; saveP(); SFX.coin(); go('map'); };
 };
 
-SCR.zoo = () => {
-  const price = zooPrice();
+SCR.zoo = sel => {
+  const price = zooPrice(), owned = ZOO_ORDER.filter(z => P.zoo.includes(z)), locked = ZOO_ORDER.filter(z => !P.zoo.includes(z));
+  const spot = z => { const i = ZOO_ORDER.indexOf(z); return { x: 6 + (i * 37) % 88, d: (i * 7 + 1) % 3 }; };
+  const info = z => !z ? `<div class="zif">${face(P.buddy, 'happy')}</div><div><b>לחצי על חיה כדי להכיר אותה</b><p>כל חיה שתאמצי תגור כאן ותטייל בגן.</p></div>`
+    : `<div class="zif">${face(z, 'happy')}</div><div><b>${SPECIES[z].name}</b><p>${FACTS[z]}</p>${P.buddy === z ? '<span class="tagb">החבר שלך למסע</span>' : `<button class="btn sm main" data-bud="${z}">לבחור כחבר למסע</button>`}</div>`;
   app().innerHTML = `<div class="bar0 wrap"><button class="chip" id="back">חזרה למפה</button>${coinsChip()}</div>
-  <main class="wrap"><h1 class="zt">גן החיות של ${nm()}</h1><p class="lead">כל חיה עולה מטבעות. את החיות שאימצת אפשר לבחור כחבר למסע.</p>
-  <div class="zoo">${ZOO_ORDER.map(z => {
-    const own = P.zoo.includes(z), bud = P.buddy === z;
-    return `<div class="zc ${own ? 'own' : ''} ${bud ? 'bud' : ''}"><div class="zf">${face(z, own ? 'happy' : '')}</div><b>${own ? SPECIES[z].name : 'חיה מסתורית'}</b>${own ? (bud ? '<span class="tagb">החבר שלך</span>' : `<button class="btn sm" data-bud="${z}">לבחור כחבר</button>`) : `<button class="btn sm ${P.coins >= price ? 'main' : ''}" data-buy="${z}" ${P.coins >= price ? '' : 'disabled'}>${COIN} ${price}</button>`}</div>`;
-  }).join('')}</div></main>`;
+  <div class="wrap"><h1 class="zt">גן החיות של ${nm()}</h1><p class="lead">${owned.length} מתוך ${ZOO_ORDER.length} חיות כבר גרות כאן. לחצי על חיה כדי לשחק איתה.</p></div>
+  <p class="swipe">אפשר לגרור הצידה כדי לראות את כל הגן</p>
+  <div class="hab" id="hab"><div class="habin">${habitatSvg()}${owned.map(z => { const s = spot(z); return `<button class="zani d${s.d} ${P.buddy === z ? 'isbud' : ''}" data-z="${z}" style="left:${s.x}%" aria-label="${SPECIES[z].name}">${animal(z)}</button>`; }).join('')}</div></div>
+  <main class="wrap">
+    <div class="card zinfo" id="zinfo" aria-live="polite">${info(null)}</div>
+    ${locked.length ? `<h2>מתנות שמחכות לך</h2><p class="small">בכל מתנה מסתתרת חיה. כל מתנה עולה ${price} מטבעות.</p>
+    <div class="shop">${locked.map(z => `<button class="gbox ${P.coins >= price ? 'can' : ''}" data-buy="${z}" aria-label="מתנה, ${price} מטבעות">${GIFT}<span>${COIN} ${price}</span></button>`).join('')}</div>` : '<h2>אימצת את כל החיות!</h2>'}
+  </main>`;
   $('#back').onclick = () => go('map');
-  $('.zoo').onclick = e => {
-    const b = e.target.closest('[data-buy]'), d = e.target.closest('[data-bud]');
-    if (b && P.coins >= price) { P.coins -= price; P.zoo.push(b.dataset.buy); saveP(); SFX.win(); confetti(120, .5, .4); go('zoo'); modal(`<div class="newani">${face(b.dataset.buy, 'happy')}</div><p class="lead">${SPECIES[b.dataset.buy].name} הצטרף לגן החיות שלך!</p><div class="row"><button class="btn main" id="okm">יופי!</button></div>`); $('#okm').onclick = closeModal; }
-    if (d) { P.buddy = d.dataset.bud; saveP(); SFX.step(); go('zoo'); }
+  const show = z => {
+    const el = $(`.zani[data-z="${z}"]`); if (!el) return;
+    document.querySelectorAll('.zani').forEach(x => x.classList.toggle('sel', x === el));
+    el.querySelector('.ani').outerHTML = animal(z, 'happy', 'cheer'); hearts(el); SFX.boop(ZOO_ORDER.indexOf(z));
+    ZT.push(setTimeout(() => { const a = el.querySelector('.ani'); if (a) a.outerHTML = animal(z); }, 1500));
+    $('#zinfo').innerHTML = info(z);
   };
+  $('#hab').onclick = e => { const a = e.target.closest('.zani'); if (a) show(a.dataset.z); };
+  $('#zinfo').onclick = e => { const d = e.target.closest('[data-bud]'); if (d) { P.buddy = d.dataset.bud; saveP(); SFX.step(); go('zoo', P.buddy); } };
+  const shop = $('.shop');
+  if (shop) shop.onclick = e => {
+    const b = e.target.closest('[data-buy]'); if (!b) return; const z = b.dataset.buy;
+    if (P.coins < price) { shake(b); SFX.no(); $('#zinfo').innerHTML = `<div class="zif">${face(P.buddy, 'think')}</div><div><b>חסרים עוד ${price - P.coins} מטבעות</b><p>על כל שאלה שפותרים מקבלים מטבעות. עוד סיבוב אחד, והמתנה שלך!</p></div>`; return; }
+    P.coins -= price; P.zoo.push(z); saveP();
+    modal(`<div class="hatch" id="hatch"><div class="hgift">${GIFT}</div><div class="hani">${animal(z, 'happy', 'cheer')}</div></div><div class="hreveal" id="hrev"><h2>חיה חדשה בגן: ${SPECIES[z].name}!</h2><p>${FACTS[z]}</p><div class="row"><button class="btn main big" id="okm">לגן החיות</button></div></div>`);
+    tone([[220, 0, .12], [260, .2, .12], [300, .4, .12], [360, .6, .2]], 'triangle', .1);
+    ZT.push(setTimeout(() => { const h = $('#hatch'); if (!h) return; h.classList.add('open'); $('#hrev').classList.add('on'); SFX.win(); confetti(130, .5, .4); }, reduced() ? 0 : 950));
+    $('#okm').onclick = () => go('zoo', z);
+  };
+  // החיות מטיילות בגן
+  const wander = el => {
+    if (document.body.dataset.screen !== 'zoo' || !el.isConnected) return;
+    const cur = parseFloat(el.style.left), nx = Math.max(5, Math.min(93, cur + (Math.random() * 40 - 20))), dist = Math.abs(nx - cur), dur = dist * 110;
+    if (dist > 4 && !el.classList.contains('sel')) { el.classList.toggle('fl', nx > cur); el.style.transitionDuration = dur + 'ms'; el.style.left = nx + '%'; pose(el, 'walk', dur); }
+    ZT.push(setTimeout(() => wander(el), dur + 1800 + Math.random() * 5200));
+  };
+  if (!reduced()) document.querySelectorAll('.zani').forEach(el => ZT.push(setTimeout(() => wander(el), 600 + Math.random() * 4000)));
+  if (sel && P.zoo.includes(sel)) { const el = $(`.zani[data-z="${sel}"]`); if (el) { const hb = $('#hab'); hb.scrollLeft = el.offsetLeft - hb.clientWidth / 2; } show(sel); }
+  else { const el = $(`.zani[data-z="${P.buddy}"]`), hb = $('#hab'); if (el) hb.scrollLeft = el.offsetLeft - hb.clientWidth / 2; }
 };
 
 SCR.parent = () => {

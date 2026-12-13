@@ -1,6 +1,6 @@
 // שומר את קובצי המשחק כדי שיעבוד גם בלי אינטרנט
-const CACHE = 'math-zoo-v1';
-const FILES = ['./', 'index.html', 'art.js', 'engine.js', 'levels.js', 'screens.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'math-zoo-v2';
+const FILES = ['./', 'index.html', 'art.js', 'motion.js', 'engine.js', 'levels.js', 'screens.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 // קודם מהרשת (כדי לקבל עדכונים), ואם אין רשת אז מהמטמון

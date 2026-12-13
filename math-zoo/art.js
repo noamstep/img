@@ -6,7 +6,7 @@ const SPECIES = {
   bunny: { name: 'ארנבת', c: '#ece6f2' },
   elephant: { name: 'פיל', c: '#a3b3c7' },
   monkey: { name: 'קוף', c: '#9a6233' },
-  tiger: { name: 'נמר', c: '#ff9d3c' },
+  tiger: { name: 'טיגריס', c: '#ff9d3c' },
   koala: { name: 'קואלה', c: '#a9b3bf' },
   penguin: { name: 'פינגווין', c: '#2b3242' },
   owl: { name: 'ינשוף', c: '#a0703f' },
@@ -20,7 +20,7 @@ const SPECIES = {
 const BUDDIES = ['lion', 'panda', 'fox', 'bunny'];
 const ZOO_ORDER = ['elephant', 'monkey', 'tiger', 'koala', 'penguin', 'owl', 'frog', 'pig', 'bear', 'cat', 'mouse', 'giraffe', 'lion', 'panda', 'fox', 'bunny'];
 
-function face(sp, mood) {
+function headG(sp, mood) {
   const s = SPECIES[sp] || SPECIES.lion, c = s.c, dk = '#2b2230';
   const eyesN = (y = -4, gap = 14, r = 5.5) => `<g class="eyes"><circle cx="${-gap}" cy="${y}" r="${r}" fill="${dk}"/><circle cx="${gap}" cy="${y}" r="${r}" fill="${dk}"/><circle cx="${-gap + 2}" cy="${y - 2}" r="1.9" fill="#fff"/><circle cx="${gap + 2}" cy="${y - 2}" r="1.9" fill="#fff"/></g>`;
   const eyesH = (y = -4, gap = 14) => `<path d="M${-gap - 6} ${y + 1}q6-8 12 0M${gap - 6} ${y + 1}q6-8 12 0" stroke="${dk}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
@@ -93,7 +93,65 @@ function face(sp, mood) {
         `<g fill="#c9832e"><circle cx="-18" cy="-18" r="5"/><circle cx="20" cy="-14" r="4"/><circle cx="2" cy="-26" r="3.5"/><circle cx="-24" cy="4" r="3.5"/></g>` +
         `<ellipse cy="15" rx="18" ry="12" fill="#ffe2a0"/>` + eyes(-5, 12) + `<circle cx="-5" cy="13" r="1.8" fill="${dk}"/><circle cx="5" cy="13" r="1.8" fill="${dk}"/>` + mouth(19) + cheeks(6, 21); break;
   }
-  return `<svg class="face" viewBox="-52 -54 104 104" aria-hidden="true">${g}</svg>`;
+  return g;
+}
+function face(sp, mood) { return `<svg class="face" viewBox="-52 -54 104 104" aria-hidden="true">${headG(sp, mood)}</svg>`; }
+
+// ===== חיה שלמה עם גוף: ראש, בטן, ידיים, רגליים וזנב שזזים בנפרד =====
+const BODY = {
+  lion: { b: '#f5b23d', belly: '#ffe3ac', limb: '#e79f2a', foot: '#c9662a', tail: 'tuft', tc: '#c9662a' },
+  panda: { b: '#ffffff', belly: '#ffffff', limb: '#2b2230', foot: '#2b2230', tail: 'nub', tc: '#2b2230', line: '#d9dde3' },
+  fox: { b: '#ff8a3d', belly: '#ffffff', limb: '#e8722a', foot: '#2b2230', tail: 'bush', tc: '#ff8a3d' },
+  bunny: { b: '#ece6f2', belly: '#ffffff', limb: '#ddd4e8', foot: '#ddd4e8', tail: 'pom', tc: '#ffffff' },
+  elephant: { b: '#a3b3c7', belly: '#c3cedb', limb: '#8c9db3', foot: '#7e8ea3', tail: 'thin', tc: '#7e8ea3' },
+  monkey: { b: '#9a6233', belly: '#f1c999', limb: '#84522a', foot: '#f1c999', tail: 'curl', tc: '#84522a' },
+  tiger: { b: '#ff9d3c', belly: '#ffffff', limb: '#f08a28', foot: '#f08a28', tail: 'stripe', tc: '#ff9d3c', stripes: 1 },
+  koala: { b: '#a9b3bf', belly: '#f3f3f3', limb: '#96a1ae', foot: '#7f8a97', tail: 'none' },
+  penguin: { b: '#2b3242', belly: '#ffffff', limb: '#2b3242', foot: '#ffa62b', tail: 'none', flip: 1 },
+  owl: { b: '#a0703f', belly: '#e9c891', limb: '#7a5230', foot: '#ff9f1c', tail: 'none', flip: 1, feathers: 1 },
+  frog: { b: '#72c24e', belly: '#d9f2a8', limb: '#5aa83a', foot: '#5aa83a', tail: 'none', wide: 1 },
+  pig: { b: '#ffb6c4', belly: '#ffd3dc', limb: '#ff99b0', foot: '#e2627a', tail: 'pig', tc: '#ff8fa6' },
+  bear: { b: '#a8693a', belly: '#e3b98a', limb: '#935a30', foot: '#7c4a26', tail: 'nub', tc: '#935a30' },
+  cat: { b: '#f2a65a', belly: '#ffe3c2', limb: '#e3924a', foot: '#ffffff', tail: 'cat', tc: '#f2a65a' },
+  mouse: { b: '#b9bfc9', belly: '#e8ebf0', limb: '#a5acb8', foot: '#ffb3c6', tail: 'mouse', tc: '#ffb3c6' },
+  giraffe: { b: '#f7c856', belly: '#ffe9a8', limb: '#e9b53c', foot: '#8a5a2b', tail: 'tuft', tc: '#8a5a2b', spots: 1, neck: 1 }
+};
+function tailG(o) {
+  const c = o.tc;
+  switch (o.tail) {
+    case 'tuft': return `<path d="M0 0Q22 2 26-18" fill="none" stroke="${o.limb}" stroke-width="4.5" stroke-linecap="round"/><circle cx="26" cy="-21" r="7" fill="${c}"/>`;
+    case 'bush': return `<path d="M0 2Q30 10 34-18Q30-34 18-26Q22-10 0-6Z" fill="${c}"/><path d="M34-18Q30-34 18-26Q26-24 27-14Z" fill="#fff"/>`;
+    case 'pom': return `<circle cx="6" cy="-2" r="9" fill="${c}"/>`;
+    case 'nub': return `<circle cx="4" cy="-2" r="7" fill="${c}"/>`;
+    case 'thin': return `<path d="M0 0Q18 4 20-10" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/><path d="M20-10l4-6l-7 1Z" fill="${c}"/>`;
+    case 'curl': return `<path d="M0 0Q30 4 30-18Q30-34 18-30Q10-26 16-18Q20-14 23-19" fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"/>`;
+    case 'stripe': return `<path d="M0 0Q26 2 28-22" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/><path d="M15 0l3-6M24-8l5-3M27-18l5 0" stroke="#2b2230" stroke-width="3" stroke-linecap="round"/>`;
+    case 'pig': return `<path d="M0 0q10-2 9-9q-2-7-8-4q-4 4 2 7q7 2 11-4" fill="none" stroke="${c}" stroke-width="3.5" stroke-linecap="round"/>`;
+    case 'cat': return `<path d="M0 0Q28 6 30-16Q30-30 22-30" fill="none" stroke="${c}" stroke-width="7" stroke-linecap="round"/>`;
+    case 'mouse': return `<path d="M0 0Q26 10 34-8Q38-20 30-24" fill="none" stroke="${c}" stroke-width="3" stroke-linecap="round"/>`;
+  }
+  return '';
+}
+function animal(sp, mood, cls = '') {
+  const o = BODY[sp] || BODY.lion, w = o.wide ? 30 : 25, hy = o.neck ? -38 : -28;
+  const body = `<ellipse cx="0" cy="38" rx="${w}" ry="27" fill="${o.b}" ${o.line ? `stroke="${o.line}" stroke-width="1.5"` : ''}/><path d="M${-w * .5} 62A${w} 27 0 0 0 ${w} 38A${w * .86} 24 0 0 1 ${-w * .5} 62Z" fill="#000" opacity=".1"/>`;
+  const belly = `<ellipse cx="0" cy="43" rx="${w * .62}" ry="18" fill="${o.belly}" ${o.line ? `stroke="${o.line}" stroke-width="1"` : ''}/>`;
+  const extra = (o.stripes ? `<g stroke="#2b2230" stroke-width="3" stroke-linecap="round"><path d="M-25 32l9 2M-24 42l8 1M25 32l-9 2M24 42l-8 1"/></g>` : '') +
+    (o.spots ? `<g fill="#c9832e"><circle cx="-17" cy="30" r="4"/><circle cx="18" cy="36" r="3.5"/><circle cx="-19" cy="46" r="3"/><circle cx="17" cy="50" r="3"/></g>` : '') +
+    (o.feathers ? `<g fill="none" stroke="#c9a368" stroke-width="2" stroke-linecap="round"><path d="M-8 36q4 4 8 0q4 4 8 0M-6 45q3 4 6 0q3 4 6 0"/></g>` : '');
+  const neck = o.neck ? `<rect x="-9" y="-16" width="18" height="34" rx="8" fill="${o.b}"/><circle cx="3" cy="-4" r="3" fill="#c9832e"/><circle cx="-4" cy="8" r="2.6" fill="#c9832e"/>` : '';
+  const arm = side => o.flip
+    ? `<g class="arm ${side < 0 ? 'al' : 'ar'}" style="transform-origin:${side * (w - 3)}px 22px"><path d="M${side * (w - 4)} 20Q${side * (w + 16)} 30 ${side * (w + 4)} 52Q${side * (w - 6)} 40 ${side * (w - 4)} 20Z" fill="${o.limb}"/></g>`
+    : `<g class="arm ${side < 0 ? 'al' : 'ar'}" style="transform-origin:${side * (w - 5)}px 24px"><ellipse cx="${side * (w + 1)}" cy="36" rx="7.5" ry="14" fill="${o.limb}" transform="rotate(${side * -14} ${side * (w - 5)} 24)"/></g>`;
+  const foot = side => `<g class="ft ${side < 0 ? 'fl' : 'fr'}"><ellipse cx="${side * 13}" cy="64" rx="11" ry="6.5" fill="${o.foot}"/></g>`;
+  return `<svg class="ani ${cls}" viewBox="-74 -98 148 176" aria-hidden="true">
+<ellipse class="shd" cx="0" cy="69" rx="30" ry="5" fill="#000" opacity=".14"/>
+<g class="all"><g transform="translate(${w - 6} 52)"><g class="tl">${tailG(o)}</g></g>
+${foot(-1)}${foot(1)}
+<g class="bd">${body}${belly}${extra}</g>${neck}
+${arm(-1)}${arm(1)}
+<g class="hd" style="transform-origin:0px ${hy + 30}px"><g transform="translate(0 ${hy}) scale(.92)">${headG(sp, mood)}</g></g></g>
+</svg>`;
 }
 
 // אגוז קטן לחלוקה
@@ -110,5 +168,67 @@ ${leaf(-20, 30, 20, 1.3, 'var(--lf1)')}${leaf(-10, 120, -10, 1.1, 'var(--lf2)')}
 ${leaf(1620, 30, 160, 1.3, 'var(--lf1)')}${leaf(1610, 130, 190, 1.1, 'var(--lf2)')}${leaf(1540, 240, 220, 1.2, 'var(--lf3)')}
 ${leaf(520, -10, 70, .9, 'var(--lf2)')}${leaf(980, -14, 110, .8, 'var(--lf1)')}
 <path d="M0 235Q300 205 640 232T1600 225V260H0Z" fill="var(--jg3)"/>
+</svg>`;
+}
+
+
+// ===== עובדה קצרה על כל חיה (מופיעה בגן החיות) =====
+const FACTS = {
+  elephant: 'בחדק של הפיל יש אלפי שרירים, והוא משתמש בו כמו ביד.',
+  monkey: 'קופים מנקים זה לזה את הפרווה, וככה הם נעשים חברים.',
+  tiger: 'הפסים של כל טיגריס שונים, כמו טביעת אצבע.',
+  koala: 'קואלה ישנה כמעט כל היום, ואוכלת רק עלי אקליפטוס.',
+  penguin: 'פינגווין לא עף, אבל הוא שחיין מצטיין.',
+  owl: 'ינשוף יכול לסובב את הראש כמעט עד לאחור.',
+  frog: 'צפרדע קופצת למרחק גדול פי כמה מאורך הגוף שלה.',
+  pig: 'חזירים חכמים מאוד, ויכולים ללמוד את השם שלהם.',
+  bear: 'לדוב יש חוש ריח מצוין, והוא מריח אוכל מרחוק מאוד.',
+  cat: 'חתולה ישנה יותר מחצי מהיום.',
+  mouse: 'השיניים הקדמיות של עכבר לא מפסיקות לגדול כל החיים.',
+  giraffe: 'הג׳ירפה היא החיה הגבוהה ביותר בעולם.',
+  lion: 'שאגה של אריה נשמעת ממרחק של קילומטרים.',
+  panda: 'פנדה אוכלת במבוק רוב שעות היום.',
+  fox: 'לשועל יש שמיעה מצוינת, והוא שומע עכברים מתחת לשלג.',
+  bunny: 'ארנבת רואה כמעט את כל מה שמסביב לה, בלי לסובב את הראש.'
+};
+
+// ===== קישוטים למפה =====
+const DECOR = {
+  acacia: '<svg viewBox="0 0 80 80"><path d="M38 78L41 44L30 30M41 44L54 32" stroke="#8a5a2b" stroke-width="5" fill="none" stroke-linecap="round"/><ellipse cx="40" cy="24" rx="36" ry="13" fill="#6fae4a"/><ellipse cx="30" cy="20" rx="20" ry="7" fill="#8cc763"/></svg>',
+  rock: '<svg viewBox="0 0 80 60"><path d="M6 54Q4 30 24 22Q40 8 58 24Q78 32 74 54Z" fill="#b9ab9a"/><path d="M40 54Q52 34 58 24Q78 32 74 54Z" fill="#000" opacity=".12"/><path d="M22 30q8-6 16-4" stroke="#fff" stroke-width="3" opacity=".5" fill="none" stroke-linecap="round"/></svg>',
+  grass: '<svg viewBox="0 0 80 50"><path d="M10 48Q14 20 8 6Q22 22 24 48ZM28 48Q34 14 40 2Q44 26 44 48ZM50 48Q56 24 70 10Q64 32 64 48Z" fill="#c9a94a"/></svg>',
+  palm: '<svg viewBox="0 0 90 100"><path d="M44 98Q40 60 50 36" stroke="#a9763c" stroke-width="7" fill="none" stroke-linecap="round"/><g fill="#3fae6a"><path d="M50 36Q22 22 6 38Q28 28 50 36Z"/><path d="M50 36Q78 20 88 40Q70 28 50 36Z"/><path d="M50 36Q44 8 22 6Q42 16 50 36Z"/><path d="M50 36Q62 8 82 12Q60 18 50 36Z"/></g><circle cx="48" cy="40" r="4" fill="#8a5a2b"/><circle cx="55" cy="41" r="4" fill="#8a5a2b"/></svg>',
+  shell: '<svg viewBox="0 0 70 60"><path d="M35 54Q4 46 8 22Q20 4 35 6Q50 4 62 22Q66 46 35 54Z" fill="#ffd0e0"/><path d="M35 54L20 12M35 54L35 6M35 54L50 12M35 54L10 28M35 54L60 28" stroke="#f29bb8" stroke-width="2.5" fill="none"/></svg>',
+  wave: '<svg viewBox="0 0 100 40"><path d="M4 26Q16 6 28 22Q40 38 52 22Q64 6 76 22Q88 38 96 24" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round" opacity=".85"/></svg>',
+  flower: '<svg viewBox="0 0 60 80"><path d="M30 78V40" stroke="#4cae69" stroke-width="5" stroke-linecap="round"/><path d="M30 60Q16 56 14 46Q26 48 30 60Z" fill="#4cae69"/><g fill="#ff7fb0"><circle cx="30" cy="14" r="10"/><circle cx="44" cy="24" r="10"/><circle cx="38" cy="40" r="10"/><circle cx="22" cy="40" r="10"/><circle cx="16" cy="24" r="10"/></g><circle cx="30" cy="28" r="9" fill="#ffd23f"/></svg>',
+  mushroom: '<svg viewBox="0 0 70 70"><path d="M24 66Q22 44 28 38H42Q48 44 46 66Z" fill="#fff3e0"/><path d="M4 40Q6 8 35 6Q64 8 66 40Q35 48 4 40Z" fill="#e5458b"/><circle cx="22" cy="24" r="6" fill="#fff"/><circle cx="44" cy="18" r="5" fill="#fff"/><circle cx="50" cy="34" r="4" fill="#fff"/></svg>',
+  lolli: '<svg viewBox="0 0 60 90"><path d="M30 88V44" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cx="30" cy="26" r="24" fill="#ffd23f"/><path d="M30 26m-16 0a16 16 0 0 1 32 0a11 11 0 0 1-22 0a6 6 0 0 1 12 0" fill="none" stroke="#ff7a2f" stroke-width="5" stroke-linecap="round"/></svg>'
+};
+const WORLD_DECOR = { sub: ['acacia', 'rock', 'grass'], div: ['palm', 'shell', 'wave'], frac: ['flower', 'mushroom', 'lolli'] };
+
+// ===== קופסת מתנה =====
+const GIFT = '<svg class="gift" viewBox="0 0 80 84" aria-hidden="true"><ellipse cx="40" cy="78" rx="30" ry="5" fill="#000" opacity=".12"/><rect x="10" y="34" width="60" height="42" rx="6" fill="#e5458b"/><rect x="40" y="34" width="30" height="42" rx="6" fill="#000" opacity=".1"/><rect x="34" y="34" width="12" height="42" fill="#ffd23f"/><g class="lid"><rect x="5" y="22" width="70" height="16" rx="6" fill="#f0609e"/><rect x="34" y="22" width="12" height="16" fill="#ffd23f"/><path d="M40 22Q22 2 16 12Q14 22 40 22Q58 2 64 12Q66 22 40 22Z" fill="#ffd23f" stroke="#e0a800" stroke-width="2"/></g></svg>';
+const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21C-6 9 4-4 12 5C20-4 30 9 12 21Z" fill="#ff5c8a"/></svg>';
+
+// ===== הנוף של גן החיות =====
+function habitatSvg() {
+  const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-10" width="12" height="46" rx="5" fill="#8a5a2b"/><circle cx="0" cy="-34" r="34" fill="var(--lf1)"/><circle cx="-16" cy="-22" r="22" fill="var(--lf2)"/><circle cx="18" cy="-26" r="20" fill="var(--lf2)"/><circle cx="-8" cy="-46" r="12" fill="var(--lf3)" opacity=".7"/></g>`;
+  const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="var(--cl)"><ellipse rx="46" ry="18"/><ellipse cx="-28" cy="6" rx="28" ry="13"/><ellipse cx="26" cy="-10" rx="30" ry="20"/></g>`;
+  const tuft = (x, y) => `<path d="M${x} ${y}q2-12-3-18q8 6 8 18q2-12 9-16q-3 8-2 16Z" fill="var(--lf1)" opacity=".55"/>`;
+  const fl = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0 0V-12" stroke="var(--lf1)" stroke-width="2.5"/><circle cy="-15" r="5.5" fill="${c}"/><circle cy="-15" r="2.2" fill="#fff"/></g>`;
+  return `<svg class="habbg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset="1" style="stop-color:var(--sk2)"/></linearGradient></defs>
+<rect width="1200" height="420" fill="url(#hsky)"/>
+<circle cx="170" cy="78" r="44" fill="var(--sun)"/><circle cx="170" cy="78" r="62" fill="var(--sun)" opacity=".22"/>
+<g class="cloudsA">${cloud(420, 70, 1)}${cloud(980, 54, .8)}</g><g class="cloudsB">${cloud(720, 118, .6)}${cloud(80, 150, .55)}</g>
+<path d="M0 218Q160 150 330 200T700 186T1020 176T1200 196V420H0Z" fill="var(--hl3)"/>
+<path d="M0 250Q220 200 460 238T900 226T1200 240V420H0Z" fill="var(--hl2)"/>
+${tree(90, 214, 1)}${tree(300, 222, .8)}${tree(640, 214, .95)}${tree(1110, 216, 1.05)}${tree(870, 224, .7)}
+<g stroke="#b98a55" stroke-width="5" stroke-linecap="round"><path d="M0 262H1200"/><path d="M0 278H1200"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 60 + 10} 250V290"/>`).join('')}</g>
+<path d="M0 282Q300 268 600 280T1200 276V420H0Z" fill="var(--gr1)"/>
+<ellipse cx="930" cy="352" rx="170" ry="40" fill="var(--wt)"/><ellipse cx="900" cy="344" rx="70" ry="9" fill="#fff" opacity=".35"/>
+<g fill="#4cae69"><ellipse cx="800" cy="372" rx="26" ry="8"/><ellipse cx="1050" cy="340" rx="20" ry="6"/></g>
+${[40, 190, 360, 520, 660, 1130].map((x, i) => tuft(x, 318 + (i % 3) * 30)).join('')}
+${[[120, 372, '#ff7fb0'], [260, 330, '#ffd23f'], [430, 392, '#fff'], [560, 340, '#ff7fb0'], [700, 396, '#ffd23f'], [1150, 388, '#fff'], [330, 398, '#ff7fb0']].map(f => fl(...f)).join('')}
 </svg>`;
 }
