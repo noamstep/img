@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>פסגה: תוכנית ההכנה למבחן ההאצה</title>
+<meta name="claude:search" content="מסמך תכנון בעברית להכנה למבחן הקבלה לתוכנית ההאצה במתמטיקה בכיתה ז'. כולל סיכום של מבנה המבחן, מפת נושאים לפי תחומים, תוכנית לימוד של 16 שבועות עם משימה יומית קצרה ומבחן שבועי, עקרונות מחקר הלמידה שעליהם התוכנית נשענת, ותיאור האפליקציה המלווה. Study plan and curriculum map for a grade 7 math acceleration entrance exam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* פריסה: עמודה אחת לקריאה, עם רצועת שלבים ורשתות כרטיסים לנתונים */
+:root{
+  color-scheme:light;
+  --bg:#f3f5fb; --card:#ffffff; --ink:#18213a; --mute:#59647f; --line:#dde3f0; --soft:#eaeef8;
+  --peak:#2b3d73; --flag:#d93a62; --gold:#b97b00; --pine:#17805f;
+  --s1:#3d5aa8; --s2:#7a4fb5; --s3:#c2507e; --s4:#c9772b; --s5:#17805f; --s6:#2b3d73;
+  --display:"Fredoka","Heebo","Arial Hebrew",Arial,sans-serif;
+  --body:"Heebo","Arial Hebrew",Arial,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#10162a; --card:#182038; --ink:#e9edf8; --mute:#a3adc8; --line:#2b3654; --soft:#1f2946;
+    --peak:#9fb4f0; --flag:#ff7f9e; --gold:#f2b632; --pine:#4fd0a6;
+    --s1:#7f9cec; --s2:#b08ce6; --s3:#ee86ae; --s4:#f0a45c; --s5:#4fd0a6; --s6:#9fb4f0;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#10162a; --card:#182038; --ink:#e9edf8; --mute:#a3adc8; --line:#2b3654; --soft:#1f2946;
+  --peak:#9fb4f0; --flag:#ff7f9e; --gold:#f2b632; --pine:#4fd0a6;
+  --s1:#7f9cec; --s2:#b08ce6; --s3:#ee86ae; --s4:#f0a45c; --s5:#4fd0a6; --s6:#9fb4f0;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.65 var(--body);overflow-x:clip}
+.wrap{max-width:860px;margin:0 auto;padding:28px max(18px,4vw) 64px;display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{font-family:var(--display);font-weight:600;text-wrap:balance;margin:0;line-height:1.2}
+h1{font-size:clamp(30px,5vw,44px);color:var(--peak)}
+h2{font-size:26px;color:var(--peak)}
+h3{font-size:19px}
+p{margin:0;max-width:66ch}
+a{color:var(--peak)}
+section{display:flex;flex-direction:column;gap:14px}
+.lead{font-size:19px;color:var(--mute)}
+.num{font-variant-numeric:tabular-nums}
+.grid{display:grid;gap:12px}
+.g3{grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.g2{grid-template-columns:repeat(auto-fit,minmax(300px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:6px}
+.card p{font-size:16px;color:var(--mute)}
+.fact b{font-family:var(--display);font-size:30px;font-weight:600;color:var(--peak);line-height:1.1}
+.fact span{color:var(--mute);font-size:15px}
+.note{border-inline-start:4px solid var(--flag);background:var(--card);border-radius:0 12px 12px 0;padding:14px 18px}
+.note b{color:var(--flag)}
+.stages{display:flex;gap:4px;border-radius:12px;overflow:hidden}
+.stages div{padding:10px 8px;color:#fff;font-size:14px;font-weight:500;line-height:1.3;text-align:center}
+.tw{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:16px}
+th,td{padding:10px 14px;text-align:start;vertical-align:top;border-bottom:1px solid var(--line)}
+th{font-weight:700;font-size:14px;color:var(--mute);background:var(--soft)}
+tr:last-child td{border-bottom:0}
+td.w{white-space:nowrap;font-weight:700}
+td.d{white-space:nowrap;color:var(--mute);font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-inline-end:8px}
+ul{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;max-width:66ch}
+.steps{counter-reset:s;list-style:none;padding:0;gap:10px}
+.steps li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.steps li::before{content:counter(s);font-family:var(--display);font-weight:600;color:var(--card);background:var(--peak);min-width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:15px;margin-top:2px}
+.steps small{display:block;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 9px;border-radius:99px;background:var(--soft);color:var(--mute)}
+.src{font-size:15px;color:var(--mute)}
+.src li{overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>פסגה: תוכנית ההכנה למבחן ההאצה</h1>
+  <p class="lead">מיפוי החומר, תוכנית של 16 שבועות, והעקרונות שעליהם בנויה האפליקציה. נכתב ב־13 בדצמבר 2026 לקראת מבחן באפריל 2027.</p>
+</header>
+
+<section>
+  <h2>בקצרה</h2>
+  <div class="grid g3">
+    <div class="card"><h3>12 דקות ביום, חמישה ימים</h3><p>משימה יומית אחת: שלוש שאלות חזרה, נושא חדש אחד עם דוגמה פתורה, ושאלת אתגר ברמת המבחן.</p></div>
+    <div class="card"><h3>מבחן קצר בסוף השבוע</h3><p>14 שאלות ב־30 דקות. זה בדיוק הקצב של המבחן האמיתי, שבו יש 28 שאלות ב־60 דקות.</p></div>
+    <div class="card"><h3>רצף, גובה ודגלים</h3><p>כל תשובה נכונה מעלה מטרים במעלה ההר. רצף ימים, אוהל שמגן על הרצף ביום שהתפספס, ודגל על כל שבוע שהושלם.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>מה ידוע על המבחן</h2>
+  <p>את מסמכי משרד החינוך קראתי מהמקור. את עמוד המבחן באתר בר־אילן לא הצלחתי לפתוח, כי הוא מוגן מפני גישה אוטומטית, ולכן פרטי המבחן נאספו מתוצאות חיפוש, בעיקר מאתרי מכוני ההכנה. הם עקביים בין המקורות, אבל כדאי לאמת אותם מול ההזמנה הרשמית למבחן.</p>
+  <div class="grid g3">
+    <div class="card fact"><b class="num">28</b><span>שאלות אמריקאיות, על דפים עם דף תשובות</span></div>
+    <div class="card fact"><b class="num">60</b><span>דקות, כלומר קצת יותר משתי דקות לשאלה</span></div>
+    <div class="card fact"><b>בלי מחשבון</b><span>חישוב מהיר ומדויק הוא חלק מהמבחן</span></div>
+  </div>
+  <ul>
+    <li>המבחנים נערכים במחזורים ממרץ עד סוף מאי, ואפשר להיבחן פעם אחת בשנה.</li>
+    <li>גם מי שלומדת בתוכנית ההעשרה חייבת לעבור את המבחן כדי להמשיך להאצה.</li>
+    <li>ציון המעבר לא מתפרסם. התשובות מגיעות בדרך כלל ביוני.</li>
+    <li>הנושאים שחוזרים ברשימות של המכונים: סדר פעולות, מספרים מכוונים וערך מוחלט, הצבה וקבוצת הצבה, משוואות, אחוזים, יחס, ממוצע, תנועה והספק, סדרות, קריאת גרפים, הנדסה וחידות היגיון.</li>
+    <li>חלק מהשאלות הן שאלות חשיבה שלא נלמדות בבית הספר.</li>
+  </ul>
+  <div class="note"><p><b>לבדוק עכשיו:</b> לפי אחד המקורות יש במבחן פרק לימוד משתנה, נושא חדש שמתפרסם מראש ומתחלף משנה לשנה. ב־2024 זה היה מטריצות. צריך לברר באתר התוכנית מה הנושא השנה ומה התאריך המדויק. שמרתי לו מקום בשבוע 15.</p></div>
+  <div class="note"><p><b>פער מול בית הספר:</b> השנה נכנסה לכיתות ז' תוכנית לימודים מעודכנת. לפי רצף ההוראה של משרד החינוך, יחס, פרופורציה, אחוזים ובעיות תנועה נלמדים רק בכיתה ח', ומשוואות נלמדות בכיתה ז' רק בשליש האחרון של השנה, כלומר סביב מועד המבחן. ברשימות הנושאים של המבחן כולם מופיעים. לכן התוכנית מלמדת משוואות כבר בינואר, ויחס ואחוזים מהיסוד בשבועות 8 ו־9.</p></div>
+</section>
+
+<section>
+  <h2>מפת החומר</h2>
+  <p>שישה תחומים ו־56 מיומנויות. כל מיומנות היא שיעור יומי אחד, ומשם היא נכנסת למחזור החזרות.</p>
+  <div class="tw"><table>
+    <thead><tr><th>תחום</th><th>מיומנויות</th><th>הקצה הגבוה, כפי שמופיע במבחן</th></tr></thead>
+    <tbody>
+      <tr><td class="w"><span class="dot" style="background:var(--s1)"></span>חישוב ומספרים</td><td>סדר פעולות, חזקות ושורשים, מספרים מכוונים, ערך מוחלט, שברים ועשרוניים, התחלקות וראשוניים, מחלק וכפולה משותפים</td><td>ביטויים ארוכים בלי מחשבון, חזקות של מספרים שליליים, בעיות מחזוריות</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s2)"></span>אלגברה</td><td>הצבה, קבוצת הצבה, כינוס איברים, חוק הפילוג, משוואות, בעיות מילוליות, סדרות, פעולות מוגדרות, אי־שוויונות</td><td>משוואות עם שברים וסוגריים, תרגום סיפור למשוואה, ביטוי לאיבר הכללי</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s3)"></span>יחס, אחוזים וקצב</td><td>יחס וחלוקה ביחס, פרופורציה, קנה מידה, אחוזים, ממוצע, תנועה, הספק</td><td>שינויים עוקבים באחוזים, מציאת השלם, ממוצע של קבוצות, פגישה ורדיפה</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s4)"></span>גאומטריה</td><td>זוויות, ישרים מקבילים, משולשים, היקפים ושטחים, מעגל, תיבה, מערכת צירים</td><td>שרשרת של כמה צעדים עד לזווית, שטחים מורכבים, קוביות צבועות</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s5)"></span>נתונים והיגיון</td><td>קריאת גרפים, חציון ושכיח, הסתברות, ספירה שיטתית, אמת ושקר</td><td>הסקה מתרשים, חידות עם כמה תנאים</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s6)"></span>אסטרטגיית מבחן</td><td>הצבת תשובות, אומדן, פסילה, ניהול זמן, הפרק המשתנה</td><td>לדעת מתי לדלג ולחזור</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <h2>16 שבועות עד הפסגה</h2>
+  <div class="stages" aria-hidden="true">
+    <div style="flex:3;background:var(--s1)">בסיס מהיר</div>
+    <div style="flex:4;background:var(--s2)">אלגברה</div>
+    <div style="flex:3;background:var(--s3)">יחס וקצב</div>
+    <div style="flex:3;background:var(--s4)">גאומטריה</div>
+    <div style="flex:1;background:var(--s5)">היגיון</div>
+    <div style="flex:2;background:var(--s6)">פסגה</div>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>שבוע</th><th>מתחיל ב־</th><th>נושא</th><th>ארבעת השיעורים</th></tr></thead>
+    <tbody>
+      <tr><td class="w"><span class="dot" style="background:var(--s1)"></span>1</td><td class="d">13.12</td><td>סדר פעולות וחזקות</td><td>סדר פעולות וסוגריים · חזקות ושורשים · חישוב חכם בלי מחשבון · ביטויים מורכבים</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s1)"></span>2</td><td class="d">20.12</td><td>מספרים מכוונים</td><td>חיבור וחיסור · כפל וחילוק · חזקות של שליליים · ערך מוחלט</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s1)"></span>3</td><td class="d">27.12</td><td>שברים ותכונות מספרים</td><td>פעולות בשברים · שברים, עשרוניים ואחוזים · התחלקות וראשוניים · מחלק וכפולה משותפים</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s2)"></span>4</td><td class="d">3.1</td><td>ביטויים אלגבריים</td><td>הצבה · כינוס איברים דומים · חוק הפילוג · קבוצת הצבה</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s2)"></span>5</td><td class="d">10.1</td><td>משוואות</td><td>שני צעדים · נעלם בשני האגפים · סוגריים · שברים ומקרים מיוחדים</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s2)"></span>6</td><td class="d">17.1</td><td>בעיות מילוליות</td><td>מספרים · גילים · היקפים · קנייה וחלוקה</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s2)"></span>7</td><td class="d">24.1</td><td>חוקיות ופעולות חדשות</td><td>סדרות חשבוניות · חוקיות בצורות · פעולה מוגדרת · אי־שוויונות</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s3)"></span>8</td><td class="d">31.1</td><td>יחס</td><td>יחס וצמצום · חלוקה ביחס · פרופורציה · קנה מידה</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s3)"></span>9</td><td class="d">7.2</td><td>אחוזים</td><td>אחוז מכמות · מציאת השלם · התייקרות והנחה · שינויים עוקבים</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s3)"></span>10</td><td class="d">14.2</td><td>ממוצע, תנועה והספק</td><td>ממוצע וסכום · ממוצע של קבוצות · דרך, זמן ומהירות · הספק</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s4)"></span>11</td><td class="d">21.2</td><td>זוויות ומשולשים</td><td>צמודות וקודקודיות · ישרים מקבילים · סכום זוויות · שווה שוקיים</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s4)"></span>12</td><td class="d">28.2</td><td>היקפים ושטחים</td><td>מלבן וריבוע · משולש, מקבילית וטרפז · צורות מורכבות · מעגל</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s4)"></span>13</td><td class="d">7.3</td><td>תיבה, צירים וגרפים</td><td>נפח ושטח פנים · קוביות · מערכת צירים · קריאת גרפים</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s5)"></span>14</td><td class="d">14.3</td><td>נתונים, סיכויים והיגיון</td><td>חציון ושכיח · הסתברות · ספירה שיטתית · אמת ושקר</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s6)"></span>15</td><td class="d">21.3</td><td>הפרק המשתנה ואסטרטגיה</td><td>הנושא של השנה · הצבת תשובות · אומדן ופסילה · מבחן מלא ראשון</td></tr>
+      <tr><td class="w"><span class="dot" style="background:var(--s6)"></span>16</td><td class="d">28.3</td><td>מבחנים מלאים</td><td>28 שאלות ב־60 דקות, ותיקון טעויות אחרי כל מבחן</td></tr>
+    </tbody>
+  </table></div>
+  <p>אם המבחן יוצא מאוחר יותר, האפליקציה ממשיכה במצב שיא: חזרות מעורבות ומבחן מלא בכל סוף שבוע. אם הוא מוקדם יותר, נקצר את שבועות 13 ו־14. חידות היגיון לא מחכות לשבוע 14. שאלת אתגר אחת מופיעה בסוף כל משימה יומית מהיום הראשון.</p>
+</section>
+
+<section>
+  <h2>איך נראים יום ושבוע</h2>
+  <div class="grid g2">
+    <div>
+      <h3 style="margin-bottom:10px">משימה יומית, ראשון עד חמישי</h3>
+      <ol class="steps">
+        <li><div>חימום<small>3 שאלות מנושאים קודמים, לפי מה שהגיע זמנו לחזור</small></div></li>
+        <li><div>רעיון חדש<small>כרטיס קצר ודוגמה פתורה צעד אחר צעד</small></div></li>
+        <li><div>תרגול<small>4 שאלות שעולות ברמה, עם רמז והסבר מיידי</small></div></li>
+        <li><div>אתגר<small>שאלה אחת או שתיים ברמת המבחן</small></div></li>
+      </ol>
+    </div>
+    <div>
+      <h3 style="margin-bottom:10px">סוף השבוע</h3>
+      <ol class="steps">
+        <li><div>מבחן שבועי<small>14 שאלות, 30 דקות, שעון רץ, אפשר לדלג ולחזור</small></div></li>
+        <li><div>תיקון טעויות<small>כל שאלה שנפלה חוזרת בגרסה חדשה, ומזכה במטרים</small></div></li>
+        <li><div>דגל<small>שבוע שהושלם מקבל דגל על המסלול ואוהל להגנה על הרצף</small></div></li>
+      </ol>
+      <p style="margin-top:10px;color:var(--mute);font-size:16px">יום חמישי הוא יום ערבוב: כל נושאי השבוע מעורבבים עם נושאים ישנים, בלי שיעור חדש. משבוע 15 המבחן השבועי הוא מבחן מלא של שעה.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>מה המחקר אומר, ואיך זה נכנס לתוכנית</h2>
+  <div class="grid g2">
+    <div class="card"><h3>פיזור על פני ימים</h3><p>מטא־אנליזה מ־2025 על 27 מחקרים במתמטיקה מצאה יתרון לתרגול מפוזר על פני תרגול מרוכז (g≈0.28). לכן 12 דקות ביום עדיפות על שעה פעם בשבוע, וכל מיומנות חוזרת אחרי יום, יומיים, ארבעה, שמונה ו־16 ימים.</p></div>
+    <div class="card"><h3>ערבוב נושאים</h3><p>בניסוי של Rohrer ועמיתיו עם 787 תלמידי כיתה ז' קיבלו שתי הקבוצות אותן שאלות בסדר שונה. הקבוצה שתרגלה במעורבב הצליחה הרבה יותר במבחן מאוחר. במבחן אמיתי אף אחד לא אומר איזו שיטה לבחור, ולכן החימום ויום חמישי מעורבבים.</p></div>
+    <div class="card"><h3>דוגמה פתורה לפני תרגול</h3><p>בנושא חדש לומדים יותר מדוגמה פתורה מאשר מניסוי וטעייה. כל שיעור נפתח בדוגמה, והרמזים נעלמים בהדרגה ככל שהיא מתקדמת.</p></div>
+    <div class="card"><h3>שליפה ומשוב מיידי</h3><p>בחלק מהשאלות היא מקלידה תשובה במקום לבחור מארבע, כי להיזכר חזק יותר מלזהות. אחרי כל טעות מופיע הסבר, והשאלה חוזרת בגרסה חדשה. הראיות לבחנים במתמטיקה חלשות מאשר במקצועות אחרים, ולכן הדגש הוא על פיזור וערבוב.</p></div>
+    <div class="card"><h3>תרגול בתנאי המבחן</h3><p>המבחן השבועי מתנהל כמו המבחן האמיתי: אמריקאי, בלי מחשבון, עם שעון ובאותו קצב. כך לחץ הזמן לא יהיה חדש לה באפריל.</p></div>
+    <div class="card"><h3>הרגל שנשען על רמז קבוע</h3><p>לפי הנתונים של דואולינגו, מי שהגיעה לרצף של שבוע חוזרת למחרת בסיכוי גבוה פי 2.4, והגנה על הרצף ביום שהתפספס שומרת על המוטיבציה במקום לשבור אותה. באפליקציה: שעה קבועה, תזכורת אחת, ואוהל שמציל רצף.</p></div>
+    <div class="card"><h3>משחוק שמראה התקדמות</h3><p>מטא־אנליזה על משחוק בחינוך מצאה השפעה בינונית על למידה (g≈0.49) וקטנה יותר על מוטיבציה, והיא גדלה כשיש סיפור ומרכיב חברתי. לכן יש מסלול טיפוס אחד ברור, והנקודות מודדות שליטה בחומר ולא זמן מסך.</p></div>
+    <div class="card"><h3>בחירה ותחושת מסוגלות</h3><p>היא בוחרת את שעת התזכורת ואת יום המבחן השבועי. הניסוח אחרי טעות ענייני ולא שיפוטי, והשבחים הם על התמדה ועל דרך הפתרון.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>התפקיד שלך</h2>
+  <ul>
+    <li>לסכם איתה מראש שעה קבועה ומקום קבוע, למשל מיד אחרי ארוחת הערב. כוונה מנוסחת כ"כשקורה X אני עושה Y" מגדילה משמעותית את הסיכוי לבצע.</li>
+    <li>לתת לה לבחור פרס אמיתי לכל מחנה שלישי. פרס שסוכם מראש עובד טוב יותר מפרס מפתיע או מעונש.</li>
+    <li>להגיב על התמדה, לא על ציון. הודעת "ראיתי שסיימת גם היום" שווה יותר מ"למה רק 70".</li>
+    <li>ההתראות שלך יהיו מעטות: סיכום שבועי במוצאי שבת, והודעה אם עברו יומיים בלי משימה. לא התראה על כל טעות.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>האפליקציה</h2>
+  <div class="tw"><table>
+    <thead><tr><th>חלק</th><th>מצב</th><th>פירוט</th></tr></thead>
+    <tbody>
+      <tr><td class="w">מנוע המשימות</td><td><span class="tag">בנוי</span></td><td>משימה יומית, חימום לפי מחזור חזרות, רמזים, הסברים, מקלדת מספרים</td></tr>
+      <tr><td class="w">תוכן שבועות 1 עד 4</td><td><span class="tag">בנוי</span></td><td>16 שיעורים עם מחוללי שאלות, כך שכל חזרה מקבלת מספרים חדשים</td></tr>
+      <tr><td class="w">מבחן שבועי</td><td><span class="tag">בנוי</span></td><td>שעון, דילוג וחזרה, סקירת טעויות ותיקון</td></tr>
+      <tr><td class="w">רצף, גובה, דגלים</td><td><span class="tag">בנוי</span></td><td>כולל אוהל הגנה ודרגות טיפוס</td></tr>
+      <tr><td class="w">מסך הורה</td><td><span class="tag">בנוי</span></td><td>ימים פעילים, ציוני מבחנים, מיומנויות חלשות</td></tr>
+      <tr><td class="w">תוכן שבועות 5 עד 16</td><td><span class="tag">בהמשך</span></td><td>אחרי שתראו את הרמה והסגנון של החודש הראשון, כדי לכייל לפני שכותבים עוד 44 שיעורים</td></tr>
+      <tr><td class="w">התראות לטלפון</td><td><span class="tag">דורש אישור</span></td><td>צריך כתובת קבועה ושרת קטן ששולח תזכורות. אפשר להקים ב־Vercel וב־Supabase שמחוברים אצלך</td></tr>
+    </tbody>
+  </table></div>
+  <p>איך יעבדו ההתראות: האפליקציה מותקנת למסך הבית בטלפון שלה ובטלפון שלך. היא מקבלת תזכורת בשעה שבחרה, ותזכורת שנייה בערב אם הרצף בסכנה. אתה מקבל סיכום שבועי. באייפון התראות כאלה עובדות רק אחרי הוספה למסך הבית.</p>
+</section>
+
+<section>
+  <h2>מקורות</h2>
+  <ul class="src">
+    <li><a href="https://www.biu.ac.il/en/node/1295">אוניברסיטת בר־אילן, נוער מוכשר במתמטיקה</a></li>
+    <li><a href="https://matic.co.il/%D7%A0%D7%95%D7%A2%D7%A8-%D7%9E%D7%95%D7%9B%D7%A9%D7%A8-%D7%91%D7%9E%D7%AA%D7%9E%D7%98%D7%99%D7%A7%D7%94/">Matic, הכנה למבחן בר־אילן</a> (מבנה המבחן והפרק המשתנה)</li>
+    <li><a href="https://www.machon-noam.co.il/%D7%94%D7%AA%D7%9B%D7%A0%D7%99%D7%AA-%D7%9C%D7%A0%D7%95%D7%A2%D7%A8-%D7%9E%D7%95%D7%9B%D7%A9%D7%A8-%D7%91%D7%9E%D7%AA%D7%9E%D7%98%D7%99%D7%A7%D7%94-%D7%94%D7%9B%D7%A0%D7%94-%D7%9B%D7%99%D7%AA%D7%94-%D7%96">מכון נועם, הכנה לכיתה ז'</a> ו־<a href="https://www.iqute.co.il/package/%D7%AA%D7%95%D7%9B%D7%A0%D7%99%D7%AA-%D7%94%D7%90%D7%A6%D7%94-%D7%91%D7%A8-%D7%90%D7%99%D7%9C%D7%9F/">iQute, תוכנית האצה</a> (רשימות נושאים ומועדים)</li>
+    <li><a href="https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativat-Beynayim/tashpaz/retzef7_2026.pdf">משרד החינוך, רצף הוראה מומלץ לכיתה ז' תשפ"ז</a> ו־<a href="https://meyda.education.gov.il/files/Pop/0files/matmatika/Chativat-Beynayim/tashpaz/retzef8_2026.pdf">לכיתה ח'</a></li>
+    <li><a href="https://eric.ed.gov/?id=EJ1478558">מטא־אנליזה על תרגול מפוזר ושליפה במתמטיקה, 2025</a></li>
+    <li><a href="https://ies.ed.gov/use-work/awards/efficacy-study-interleaved-mathematics-practice">Rohrer ועמיתים, ניסוי תרגול מעורבב בכיתה ז'</a></li>
+    <li><a href="https://link.springer.com/article/10.1007/s10648-019-09498-w">Sailer ו־Homner, מטא־אנליזה על משחוק בלמידה</a></li>
+    <li><a href="https://blog.duolingo.com/how-duolingo-streak-builds-habit">דואולינגו, איך הרצף בונה הרגל</a> ו־<a href="https://www.lennysnewsletter.com/p/duolingo-streaks">Lenny's Newsletter על ניסויי הרצף</a></li>
+  </ul>
+</section>
+
+</div>
+</body>
+</html>
