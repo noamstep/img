@@ -47,6 +47,14 @@ const QM = '<svg viewBox="0 0 24 24"><text x="12" y="19" text-anchor="middle" fo
 const FLW = '<svg viewBox="0 0 24 24"><g fill="#ff7fb0"><circle cx="12" cy="5.5" r="4"/><circle cx="18" cy="10" r="4"/><circle cx="16" cy="17" r="4"/><circle cx="8" cy="17" r="4"/><circle cx="6" cy="10" r="4"/></g><circle cx="12" cy="12" r="3.6" fill="#ffd23f"/></svg>';
 const ICONS = () => [HEART, STAR, NOTE, QM, FLW, NUT];
 
+// פרפרים שמרחפים בגן
+function butterfly(i) {
+  if (!Z.fx || reduced()) return; const e = document.createElement('div'); e.className = 'zfly'; const c = ['#ff7fb0', '#ffd23f', '#b78bff'][i % 3];
+  e.innerHTML = `<svg viewBox="-12 -10 24 20"><g class="wing"><path d="M0 0Q-12-12-10 0Q-12 9 0 3Z" fill="${c}"/><path d="M0 0Q12-12 10 0Q12 9 0 3Z" fill="${c}"/></g><path d="M0-4V5" stroke="#3a2a2a" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  Z.fx.appendChild(e);
+  const pt = () => `translate(${(60 + Math.random() * 1080) * Z.k}px,${(150 + Math.random() * 200) * Z.k}px)`, kf = [pt()]; for (let j = 0; j < 7; j++) kf.push(pt()); kf.push(kf[0]);
+  e.animate(kf.map(t => ({ transform: t })), { duration: 52000 + i * 9000, iterations: Infinity, easing: 'ease-in-out' });
+}
 // --- יצירה ---
 function mkActor(z, x, y) {
   const el = document.createElement('button'); el.className = 'zani'; el.dataset.z = z; el.setAttribute('aria-label', SPECIES[z].name); el.innerHTML = animal(z);
@@ -69,7 +77,7 @@ function zooStart(sel) {
     const a = mkActor(z, x, y);
     if (z === sel && !reduced()) { a.h = 340; a.st = 'fall'; a.rig.play('drag'); a.rig.setMood('wow'); } // חיה חדשה נוחתת מהשמיים
   });
-  mkBall();
+  mkBall(); for (let i = 0; i < 3; i++) butterfly(i);
   Z.ro = new ResizeObserver(() => { if (Z.inn) Z.k = Z.inn.clientHeight / 420; }); Z.ro.observe(Z.inn);
   Z.inn.addEventListener('pointerdown', zDown); Z.inn.addEventListener('pointermove', zMove); Z.inn.addEventListener('pointerup', zUp); Z.inn.addEventListener('pointercancel', zUp);
   SYSTEMS.add(zooTick); startRigs(); zooTick(.016);
@@ -285,6 +293,9 @@ function updBall(dt) {
     const spd = Math.hypot(b.vx, b.vy);
     if (b.chaser && (b.chaser.st !== 'walk' || b.chaser.onArrive !== kick)) b.chaser = null;
     if (spd > 40 || b.h > 2) b.rest = 0;
+    else if (pondD(b.x, b.y, 4) < 1) { // כדור שנח במים קופץ חזרה לחוף
+      if ((b.rest += dt) > 1.1) { const [ex, ey] = pondEdge(b.x, b.y, 30); b.vx = (ex - b.x) * 1.5; b.vy = (ey - b.y) * 1.5; b.vh = 230; b.rest = 0; zrip(b.x, b.y, 1); drops(b.x, b.y, 4, .7); SFX.slurp(); }
+    }
     else if (!b.chaser && (b.rest += dt) > .9) { // חיה קרובה רצה לבעוט
       let best = null, bd = 240;
       for (const a of Z.actors) if ((a.st === 'idle' || (a.st === 'walk' && !a.onArrive)) && a.kcool <= 0) { const d = Math.hypot(a.x - b.x, (a.y - b.y) * 2); if (d < bd) { bd = d; best = a; } }

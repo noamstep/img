@@ -44,6 +44,7 @@ SCR.welcome = () => {
     enliven();
     SFX.boop(BUDDIES.indexOf(pickB));
   };
+  $('.herofaces').onclick = e => { const h = e.target.closest('.hf'); if (!h) return; pose(h, Math.random() < .5 ? 'spin' : 'cheer'); SFX.boop([...h.parentNode.children].indexOf(h)); hearts(h, 3); };
   $('#startb').onclick = () => {
     const v = $('#nm').value.trim();
     if (!v) { shake($('#nm')); $('#nm').focus(); return; }
@@ -91,6 +92,7 @@ SCR.map = () => {
     ZT.push(setTimeout(() => go('level', L.id), far ? 760 : 420));
   };
   $('#snd').onclick = () => { P.sound = !P.sound; saveP(); go('map'); };
+  $('.bigbud').onclick = () => { pose($('.bigbud'), 'spin'); SFX.whee(); hearts($('.bigbud'), 3); };
   $('#zoob').onclick = () => go('zoo');
   $('#parb').onclick = () => go('parent');
   const nx = $('.tnode.next'); if (nx && ri > 2) nx.scrollIntoView({ block: 'center' });
@@ -218,7 +220,7 @@ SCR.zoo = sel => {
   app().innerHTML = `<div class="bar0 wrap"><button class="chip" id="back">חזרה למפה</button>${coinsChip()}</div>
   <div class="wrap"><h1 class="zt">גן החיות של ${nm()}</h1><p class="lead">${owned.length} מתוך ${ZOO_ORDER.length} חיות כבר גרות כאן.</p></div>
   <p class="swipe">אפשר לגרור את הרקע הצידה כדי לראות את כל הגן</p>
-  <div class="hab" id="hab"><div class="habin">${habitatSvg()}<div class="habfx"></div></div></div>
+  <div class="hab" id="hab"><div class="habin track">${habitatSvg()}<div class="habfx"></div></div></div>
   <main class="wrap">
     <div class="card zinfo" id="zinfo" aria-live="polite">${info(null)}</div>
     ${locked.length ? `<h2>מתנות שמחכות לך</h2><p class="small">בכל מתנה מסתתרת חיה. כל מתנה עולה ${price} מטבעות.</p>
