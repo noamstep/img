@@ -18,7 +18,7 @@ function go(s, arg) {
   ZT.forEach(clearTimeout); ZT = [];
   try { speechSynthesis.cancel(); } catch (e) { }
   clearInput(); RT.waitNext = null; document.body.dataset.screen = s; closeModal();
-  SCR[s](arg); window.scrollTo(0, 0);
+  SCR[s](arg); enliven(); window.scrollTo(0, 0);
 }
 function modal(html) { const m = $('#modal'); m.innerHTML = `<div class="mbox">${html}</div>`; m.classList.add('on'); return m; }
 function closeModal() { const m = $('#modal'); if (m) { m.classList.remove('on'); m.innerHTML = ''; } }
@@ -41,6 +41,7 @@ SCR.welcome = () => {
   $('.budpick').onclick = e => {
     const b = e.target.closest('.bp'); if (!b) return; pickB = b.dataset.b;
     document.querySelectorAll('.bp').forEach(x => { x.classList.toggle('on', x === b); x.querySelector('.ani').outerHTML = animal(x.dataset.b, x === b ? 'happy' : '', x === b ? 'cheer' : ''); });
+    enliven();
     SFX.boop(BUDDIES.indexOf(pickB));
   };
   $('#startb').onclick = () => {
@@ -86,7 +87,7 @@ SCR.map = () => {
     if (!unlocked(L)) { shake(node); SFX.no(); const lab = $(`.tlab[data-l="${L.id}"]`); if (!lab.querySelector('small')) lab.insertAdjacentHTML('beforeend', '<small>נפתח אחרי השלב הקודם</small>'); return; }
     busy = true; SFX.tap();
     const b = $('#mapbud'), t = budPos(i), far = i !== ri && !reduced();
-    if (far) { pose(b, 'walk'); b.style.left = t.left; b.style.top = t.top; } else pose(b, 'cheer');
+    if (far) { const r = b.querySelector('.ani')._rig; if (r) { r.ph = undefined; r.run = true; } pose(b, 'walk'); b.style.left = t.left; b.style.top = t.top; } else pose(b, 'cheer');
     ZT.push(setTimeout(() => go('level', L.id), far ? 760 : 420));
   };
   $('#snd').onclick = () => { P.sound = !P.sound; saveP(); go('map'); };
@@ -211,48 +212,50 @@ SCR.brk = id => {
 
 SCR.zoo = sel => {
   const price = zooPrice(), owned = ZOO_ORDER.filter(z => P.zoo.includes(z)), locked = ZOO_ORDER.filter(z => !P.zoo.includes(z));
-  const spot = z => { const i = ZOO_ORDER.indexOf(z); return { x: 6 + (i * 37) % 88, d: (i * 7 + 1) % 3 }; };
-  const info = z => !z ? `<div class="zif">${face(P.buddy, 'happy')}</div><div><b>לחצי על חיה כדי להכיר אותה</b><p>כל חיה שתאמצי תגור כאן ותטייל בגן.</p></div>`
-    : `<div class="zif">${face(z, 'happy')}</div><div><b>${SPECIES[z].name}</b><p>${FACTS[z]}</p>${P.buddy === z ? '<span class="tagb">החבר שלך למסע</span>' : `<button class="btn sm main" data-bud="${z}">לבחור כחבר למסע</button>`}</div>`;
+  const info = z => !z ? `<div class="zif">${face(P.buddy, 'happy')}</div><div><b>בואי לשחק עם החיות</b><p>אפשר להרים חיה ולהזיז אותה. ליד המים היא תשתה, וכשחיות נפגשות הן משחקות יחד. יש גם כדור!</p></div>`
+    : `<div class="zif">${face(z, 'happy')}</div><div><b>${SPECIES[z].name}</b><p>${FACTS[z]}</p>${P.buddy === z ? '<span class="tagb">החבר שלך למסע</span>' : `<button class="btn sm main" data-bud="${z}">לבחור כחבר למסע</button>`}
+      <div class="accrow" data-for="${z}">${Object.entries(ACC).map(([id, a]) => { const own = P.accOwned.includes(id), on = P.acc[z] === id; return `<button class="acc ${on ? 'on' : ''} ${own ? 'own' : ''}" data-acc="${id}" aria-label="${a.name}${own ? '' : `, ${ACC_PRICE} מטבעות`}" aria-pressed="${on}"><svg viewBox="${a.vb}">${a.g}</svg><span>${own ? (on ? 'להוריד' : 'ללבוש') : `${COIN}${ACC_PRICE}`}</span></button>`; }).join('')}</div></div>`;
   app().innerHTML = `<div class="bar0 wrap"><button class="chip" id="back">חזרה למפה</button>${coinsChip()}</div>
-  <div class="wrap"><h1 class="zt">גן החיות של ${nm()}</h1><p class="lead">${owned.length} מתוך ${ZOO_ORDER.length} חיות כבר גרות כאן. לחצי על חיה כדי לשחק איתה.</p></div>
-  <p class="swipe">אפשר לגרור הצידה כדי לראות את כל הגן</p>
-  <div class="hab" id="hab"><div class="habin">${habitatSvg()}${owned.map(z => { const s = spot(z); return `<button class="zani d${s.d} ${P.buddy === z ? 'isbud' : ''}" data-z="${z}" style="left:${s.x}%" aria-label="${SPECIES[z].name}">${animal(z)}</button>`; }).join('')}</div></div>
+  <div class="wrap"><h1 class="zt">גן החיות של ${nm()}</h1><p class="lead">${owned.length} מתוך ${ZOO_ORDER.length} חיות כבר גרות כאן.</p></div>
+  <p class="swipe">אפשר לגרור את הרקע הצידה כדי לראות את כל הגן</p>
+  <div class="hab" id="hab"><div class="habin">${habitatSvg()}<div class="habfx"></div></div></div>
   <main class="wrap">
     <div class="card zinfo" id="zinfo" aria-live="polite">${info(null)}</div>
     ${locked.length ? `<h2>מתנות שמחכות לך</h2><p class="small">בכל מתנה מסתתרת חיה. כל מתנה עולה ${price} מטבעות.</p>
     <div class="shop">${locked.map(z => `<button class="gbox ${P.coins >= price ? 'can' : ''}" data-buy="${z}" aria-label="מתנה, ${price} מטבעות">${GIFT}<span>${COIN} ${price}</span></button>`).join('')}</div>` : '<h2>אימצת את כל החיות!</h2>'}
   </main>`;
   $('#back').onclick = () => go('map');
-  const show = z => {
-    const el = $(`.zani[data-z="${z}"]`); if (!el) return;
-    document.querySelectorAll('.zani').forEach(x => x.classList.toggle('sel', x === el));
-    el.querySelector('.ani').outerHTML = animal(z, 'happy', 'cheer'); hearts(el); SFX.boop(ZOO_ORDER.indexOf(z));
-    ZT.push(setTimeout(() => { const a = el.querySelector('.ani'); if (a) a.outerHTML = animal(z); }, 1500));
-    $('#zinfo').innerHTML = info(z);
+  zooStart(sel);
+  const show = a => {
+    document.querySelectorAll('.zani').forEach(x => x.classList.toggle('sel', x === a.el));
+    if (a.st === 'nap' || a.st === 'idle' || a.st === 'walk') { toIdle(a); a.next = 2.5; a.rig.play('cheer'); }
+    setMood(a, 'happy', 1.6); hearts(a.el); SFX.boop(ZOO_ORDER.indexOf(a.z));
+    $('#zinfo').innerHTML = info(a.z);
   };
-  $('#hab').onclick = e => { const a = e.target.closest('.zani'); if (a) show(a.dataset.z); };
-  $('#zinfo').onclick = e => { const d = e.target.closest('[data-bud]'); if (d) { P.buddy = d.dataset.bud; saveP(); SFX.step(); go('zoo', P.buddy); } };
+  Z.onTap = show;
+  $('#zinfo').onclick = e => {
+    const d = e.target.closest('[data-bud]'); if (d) { P.buddy = d.dataset.bud; saveP(); SFX.step(); $('#zinfo').innerHTML = info(P.buddy); return; }
+    const c = e.target.closest('[data-acc]'); if (!c) return;
+    const z = c.closest('.accrow').dataset.for, id = c.dataset.acc, a = Z.actors.find(q => q.z === z);
+    if (!P.accOwned.includes(id)) {
+      if (P.coins < ACC_PRICE) { shake(c); SFX.no(); return; }
+      P.coins -= ACC_PRICE; P.accOwned.push(id); P.acc[z] = id; SFX.coin(); confetti(40, .5, .6); const cb = $('#coins b'); if (cb) cb.textContent = P.coins; bumpCoins();
+    } else if (P.acc[z] === id) delete P.acc[z]; else P.acc[z] = id;
+    saveP(); SFX.pop(); $('#zinfo').innerHTML = info(z);
+    if (a) { a.rig.refresh(); if (a.st === 'idle' || a.st === 'walk' || a.st === 'nap') { toIdle(a); a.next = 2.5; a.rig.play('cheer'); } setMood(a, 'happy', 1.6); }
+  };
   const shop = $('.shop');
   if (shop) shop.onclick = e => {
     const b = e.target.closest('[data-buy]'); if (!b) return; const z = b.dataset.buy;
-    if (P.coins < price) { shake(b); SFX.no(); $('#zinfo').innerHTML = `<div class="zif">${face(P.buddy, 'think')}</div><div><b>חסרים עוד ${price - P.coins} מטבעות</b><p>על כל שאלה שפותרים מקבלים מטבעות. עוד סיבוב אחד, והמתנה שלך!</p></div>`; return; }
+    if (P.coins < price) { shake(b); SFX.no(); $('#zinfo').innerHTML = `<div class="zif">${face(P.buddy, 'think')}</div><div><b>חסרים עוד ${price - P.coins} מטבעות</b><p>על כל שאלה שפותרים מקבלים מטבעות. עוד קצת תרגול, והמתנה שלך!</p></div>`; return; }
     P.coins -= price; P.zoo.push(z); saveP();
     modal(`<div class="hatch" id="hatch"><div class="hgift">${GIFT}</div><div class="hani">${animal(z, 'happy', 'cheer')}</div></div><div class="hreveal" id="hrev"><h2>חיה חדשה בגן: ${SPECIES[z].name}!</h2><p>${FACTS[z]}</p><div class="row"><button class="btn main big" id="okm">לגן החיות</button></div></div>`);
     tone([[220, 0, .12], [260, .2, .12], [300, .4, .12], [360, .6, .2]], 'triangle', .1);
-    ZT.push(setTimeout(() => { const h = $('#hatch'); if (!h) return; h.classList.add('open'); $('#hrev').classList.add('on'); SFX.win(); confetti(130, .5, .4); }, reduced() ? 0 : 950));
+    ZT.push(setTimeout(() => { const h = $('#hatch'); if (!h) return; h.classList.add('open'); $('#hrev').classList.add('on'); SFX.win(); confetti(130, .5, .4); enliven(h); const r = h.querySelector('.ani')?._rig; if (r) r.play('dance'); }, reduced() ? 0 : 950));
     $('#okm').onclick = () => go('zoo', z);
   };
-  // החיות מטיילות בגן
-  const wander = el => {
-    if (document.body.dataset.screen !== 'zoo' || !el.isConnected) return;
-    const cur = parseFloat(el.style.left), nx = Math.max(5, Math.min(93, cur + (Math.random() * 40 - 20))), dist = Math.abs(nx - cur), dur = dist * 110;
-    if (dist > 4 && !el.classList.contains('sel')) { el.classList.toggle('fl', nx > cur); el.style.transitionDuration = dur + 'ms'; el.style.left = nx + '%'; pose(el, 'walk', dur); }
-    ZT.push(setTimeout(() => wander(el), dur + 1800 + Math.random() * 5200));
-  };
-  if (!reduced()) document.querySelectorAll('.zani').forEach(el => ZT.push(setTimeout(() => wander(el), 600 + Math.random() * 4000)));
-  if (sel && P.zoo.includes(sel)) { const el = $(`.zani[data-z="${sel}"]`); if (el) { const hb = $('#hab'); hb.scrollLeft = el.offsetLeft - hb.clientWidth / 2; } show(sel); }
-  else { const el = $(`.zani[data-z="${P.buddy}"]`), hb = $('#hab'); if (el) hb.scrollLeft = el.offsetLeft - hb.clientWidth / 2; }
+  const hb = $('#hab'), foc = Z.actors.find(a => a.z === (sel || P.buddy));
+  if (foc) hb.scrollLeft = foc.x * Z.k - hb.clientWidth / 2;
 };
 
 SCR.parent = () => {
@@ -278,6 +281,7 @@ SCR.parent = () => {
       <li><b>רשימת שלבים קבועה בצד</b> (בחיסור במאונך ובחילוק ארוך), עם השלב הנוכחי מודגש. זה מוריד עומס מהזיכרון העובד.</li>
       <li><b>משוב לפי סוג הטעות.</b> למשל, אם חיסרה את הספרה הקטנה מהגדולה במקום לפרוט, המשחק אומר לה בדיוק את זה.</li>
       <li><b>סיבובים קצרים</b> של 5 שאלות, והפסקת תנועה כל שני סיבובים. מומלץ 10 עד 15 דקות ביום.</li>
+      <li><b>מטבעות.</b> 2 על שאלה שנפתרה בלי טעות (רמז אחד מותר), 1 אחרי טעות או אחרי כמה רמזים, ו־1 על שאלת ההמשך. שלושה כוכבים דורשים סיבוב בלי טעויות ובלי רמזים.</li>
       <li><b>שלב נפתח</b> אחרי שני כוכבים, או אחרי שני סיבובים בשלב הקודם, כדי שלא תיתקע.</li>
     </ul>
     <h2>איך כותבים חילוק ארוך בכיתה?</h2>

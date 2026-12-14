@@ -64,6 +64,7 @@ document.addEventListener('pointermove', e => {
 // מחליף תנוחה לחיה (cheer, think, walk, dance, wave) וחוזר לעמידה אחרי זמן
 function pose(el, cls, ms) {
   const a = el && (el.matches?.('.ani') ? el : el.querySelector('.ani')); if (!a) return;
+  if (a._rig) { a._rig.play(cls || 'idle'); if (ms) setTimeout(() => { if (a._rig.pose === cls) a._rig.play('idle'); }, ms); return; }
   a.classList.remove('cheer', 'think', 'walk', 'dance', 'wave'); void a.getBoundingClientRect();
   if (cls) a.classList.add(cls);
   if (ms) setTimeout(() => a.classList.remove(cls), ms);

@@ -24,9 +24,12 @@ function headG(sp, mood) {
   const s = SPECIES[sp] || SPECIES.lion, c = s.c, dk = '#2b2230';
   const eyesN = (y = -4, gap = 14, r = 5.5) => `<g class="eyes"><circle cx="${-gap}" cy="${y}" r="${r}" fill="${dk}"/><circle cx="${gap}" cy="${y}" r="${r}" fill="${dk}"/><circle cx="${-gap + 2}" cy="${y - 2}" r="1.9" fill="#fff"/><circle cx="${gap + 2}" cy="${y - 2}" r="1.9" fill="#fff"/></g>`;
   const eyesH = (y = -4, gap = 14) => `<path d="M${-gap - 6} ${y + 1}q6-8 12 0M${gap - 6} ${y + 1}q6-8 12 0" stroke="${dk}" stroke-width="3.6" fill="none" stroke-linecap="round"/>`;
-  const eyes = (y, gap, r) => mood === 'happy' ? eyesH(y, gap) : eyesN(y, gap, r);
+  const closed = mood === 'happy' || mood === 'sleep';
+  const eyesS = (y = -4, gap = 14) => `<path d="M${-gap - 6} ${y - 1}q6 6 12 0M${gap - 6} ${y - 1}q6 6 12 0" stroke="${dk}" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  const eyesW = (y = -4, gap = 14, r = 5.5) => `<g class="eyes"><circle cx="${-gap}" cy="${y}" r="${r + 2.4}" fill="#fff" stroke="${dk}" stroke-width="1.4"/><circle cx="${gap}" cy="${y}" r="${r + 2.4}" fill="#fff" stroke="${dk}" stroke-width="1.4"/><circle cx="${-gap}" cy="${y}" r="${r - 1.6}" fill="${dk}"/><circle cx="${gap}" cy="${y}" r="${r - 1.6}" fill="${dk}"/><circle cx="${-gap + 1.5}" cy="${y - 1.5}" r="1.3" fill="#fff"/><circle cx="${gap + 1.5}" cy="${y - 1.5}" r="1.3" fill="#fff"/></g>`;
+  const eyes = (y, gap, r) => mood === 'happy' ? eyesH(y, gap) : mood === 'sleep' ? eyesS(y, gap) : mood === 'wow' ? eyesW(y, gap, r) : eyesN(y, gap, r);
   const cheeks = (y = 9, gap = 23) => `<circle cx="${-gap}" cy="${y}" r="6" fill="#ff6f86" opacity=".32"/><circle cx="${gap}" cy="${y}" r="6" fill="#ff6f86" opacity=".32"/>`;
-  const mouth = (y = 15) => mood === 'happy' ? `<path d="M-8 ${y}q8 10 16 0Z" fill="#c2364b"/>` : mood === 'think' ? `<path d="M-5 ${y + 2}h10" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M-6 ${y}q6 6 12 0" stroke="${dk}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
+  const mouth = (y = 15) => mood === 'happy' ? `<path d="M-8 ${y}q8 10 16 0Z" fill="#c2364b"/>` : mood === 'wow' ? `<ellipse cx="0" cy="${y + 3}" rx="4.2" ry="5.4" fill="#7a2233"/>` : mood === 'sleep' ? `<circle cx="0" cy="${y + 2}" r="2.2" fill="${dk}" opacity=".7"/>` : mood === 'think' ? `<path d="M-5 ${y + 2}h10" stroke="${dk}" stroke-width="2.6" stroke-linecap="round"/>` : `<path d="M-6 ${y}q6 6 12 0" stroke="${dk}" stroke-width="2.6" fill="none" stroke-linecap="round"/>`;
   const nose = (y = 8, col = '#3a2a2a', rx = 5, ry = 3.6) => `<ellipse cx="0" cy="${y}" rx="${rx}" ry="${ry}" fill="${col}"/>`;
   const head = (col = c, r = 33, cy = 0) => `<circle cy="${cy}" r="${r}" fill="${col}"/><path d="M${-r * .62} ${cy + r * .78}A${r} ${r} 0 0 0 ${r} ${cy}A${r * .88} ${r * .88} 0 0 1 ${-r * .62} ${cy + r * .78}Z" fill="#000" opacity=".08"/>`;
   const whisk = `<g stroke="${dk}" stroke-width="1.3" opacity=".55"><path d="M-12 10l-18-3M-12 13l-18 3M12 10l18-3M12 13l18 3"/></g>`;
@@ -39,7 +42,7 @@ function headG(sp, mood) {
     case 'panda':
       g = `<circle cx="-25" cy="-25" r="11" fill="${dk}"/><circle cx="25" cy="-25" r="11" fill="${dk}"/>` + head('#fff') + `<circle r="33" fill="none" stroke="#d9dde3" stroke-width="1.5"/>` +
         `<ellipse cx="-13" cy="-3" rx="8" ry="10.5" fill="${dk}" transform="rotate(25 -13 -3)"/><ellipse cx="13" cy="-3" rx="8" ry="10.5" fill="${dk}" transform="rotate(-25 13 -3)"/>` +
-        (mood === 'happy' ? `<path d="M-17 -2q4-5 8 0M9 -2q4-5 8 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="-12" cy="-3" r="3.6" fill="#fff"/><circle cx="12" cy="-3" r="3.6" fill="#fff"/><circle cx="-11.5" cy="-3" r="2" fill="${dk}"/><circle cx="12.5" cy="-3" r="2" fill="${dk}"/>`) +
+        (closed ? `<path d="M-17 -2q4-5 8 0M9 -2q4-5 8 0" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round"/>` : `<circle cx="-12" cy="-3" r="3.6" fill="#fff"/><circle cx="12" cy="-3" r="3.6" fill="#fff"/><circle cx="-11.5" cy="-3" r="2" fill="${dk}"/><circle cx="12.5" cy="-3" r="2" fill="${dk}"/>`) +
         nose(9, dk) + mouth(16) + cheeks(10, 24); break;
     case 'fox':
       g = `<path d="M-31-8L-27-46L-5-27Z" fill="${c}"/><path d="M31-8L27-46L5-27Z" fill="${c}"/><path d="M-28-30L-27-46L-17-36Z" fill="${dk}"/><path d="M28-30L27-46L17-36Z" fill="${dk}"/>` + head(c, 32) +
@@ -68,12 +71,12 @@ function headG(sp, mood) {
     case 'owl':
       g = `<path d="M-30-14L-26-40L-12-28Z" fill="#7a5230"/><path d="M30-14L26-40L12-28Z" fill="#7a5230"/>` + head(c, 33) +
         `<ellipse cy="16" rx="18" ry="14" fill="#e9c891"/><circle cx="-13" cy="-5" r="12" fill="#fff3c4" stroke="#ffd23f" stroke-width="3"/><circle cx="13" cy="-5" r="12" fill="#fff3c4" stroke="#ffd23f" stroke-width="3"/>` +
-        (mood === 'happy' ? eyesH(-4, 13) : `<circle cx="-13" cy="-5" r="6" fill="${dk}"/><circle cx="13" cy="-5" r="6" fill="${dk}"/><circle cx="-11" cy="-7" r="2" fill="#fff"/><circle cx="15" cy="-7" r="2" fill="#fff"/>`) +
+        (closed ? eyesH(-4, 13) : `<circle cx="-13" cy="-5" r="6" fill="${dk}"/><circle cx="13" cy="-5" r="6" fill="${dk}"/><circle cx="-11" cy="-7" r="2" fill="#fff"/><circle cx="15" cy="-7" r="2" fill="#fff"/>`) +
         `<path d="M-5 6L5 6L0 14Z" fill="#ff9f1c"/>`; break;
     case 'frog':
       g = `<circle cx="-16" cy="-26" r="13" fill="${c}"/><circle cx="16" cy="-26" r="13" fill="${c}"/>` + `<ellipse cy="5" rx="38" ry="29" fill="${c}"/><path d="M-24 28A38 29 0 0 0 38 5A34 25 0 0 1-24 28Z" fill="#000" opacity=".08"/>` +
         `<circle cx="-16" cy="-27" r="8" fill="#fff"/><circle cx="16" cy="-27" r="8" fill="#fff"/>` +
-        (mood === 'happy' ? `<path d="M-21-26q5-6 10 0M11-26q5-6 10 0" stroke="${dk}" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<circle cx="-15" cy="-27" r="4.2" fill="${dk}"/><circle cx="17" cy="-27" r="4.2" fill="${dk}"/>`) +
+        (closed ? `<path d="M-21-26q5-6 10 0M11-26q5-6 10 0" stroke="${dk}" stroke-width="3" fill="none" stroke-linecap="round"/>` : `<circle cx="-15" cy="-27" r="4.2" fill="${dk}"/><circle cx="17" cy="-27" r="4.2" fill="${dk}"/>`) +
         `<circle cx="-4" cy="-6" r="1.6" fill="${dk}"/><circle cx="4" cy="-6" r="1.6" fill="${dk}"/><path d="M-22 6Q0 ${mood === 'happy' ? 26 : 18} 22 6" stroke="${dk}" stroke-width="3" fill="${mood === 'happy' ? '#c2364b' : 'none'}" stroke-linecap="round"/>` + cheeks(8, 27); break;
     case 'pig':
       g = `<path d="M-30-12L-26-40L-10-30Z" fill="#ff99b0"/><path d="M30-12L26-40L10-30Z" fill="#ff99b0"/>` + head(c, 33) +
@@ -95,7 +98,21 @@ function headG(sp, mood) {
   }
   return g;
 }
-function face(sp, mood) { return `<svg class="face" viewBox="-52 -54 104 104" aria-hidden="true">${headG(sp, mood)}</svg>`; }
+// ===== קישוטים שאפשר לקנות ולהלביש על כל חיה =====
+const ACC = {
+  crown: { name: 'כתר', vb: '-24 -56 48 32', g: '<path d="M-16-30L-19-47L-8-38L0-51L8-38L19-47L16-30Z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.5" stroke-linejoin="round"/><circle cx="0" cy="-36" r="2.6" fill="#e5458b"/><circle cx="-9" cy="-34" r="2" fill="#1e9be0"/><circle cx="9" cy="-34" r="2" fill="#1e9be0"/>' },
+  party: { name: 'כובע מסיבה', vb: '-20 -72 44 46', g: '<path d="M-13-29L3-63L16-31Z" fill="#e5458b"/><path d="M-8-39L11-43M-3-50L8-53" stroke="#ffd23f" stroke-width="3.2" stroke-linecap="round"/><circle cx="3" cy="-64" r="4.8" fill="#ffd23f"/>' },
+  bow: { name: 'פפיון', vb: '0 -46 34 32', g: '<g transform="translate(17 -30) rotate(18)"><path d="M0 0L-14-9V9ZM0 0L14-9V9Z" fill="#ff5c8a" stroke="#e5458b" stroke-width="1.2" stroke-linejoin="round"/><circle r="4.2" fill="#e5458b"/></g>' },
+  flower: { name: 'פרח', vb: '-36 -44 34 34', g: '<g transform="translate(-19 -27)"><g fill="#fff"><circle cy="-7" r="5.2"/><circle cx="6.6" cy="-2.2" r="5.2"/><circle cx="4.1" cy="5.7" r="5.2"/><circle cx="-4.1" cy="5.7" r="5.2"/><circle cx="-6.6" cy="-2.2" r="5.2"/></g><circle r="4.4" fill="#ffd23f"/></g>' },
+  cap: { name: 'כובע מצחייה', vb: '-28 -50 70 36', g: '<path d="M-24-21Q-23-45 0-45Q23-45 24-21Z" fill="#1e9be0"/><path d="M-2-24Q24-31 39-18Q20-17-2-19Z" fill="#1678b5"/><circle cx="0" cy="-45" r="3" fill="#fff"/>' },
+  glasses: { name: 'משקפי שמש', vb: '-26 -16 52 22', eyes: 1, g: '<rect x="-23" y="-12" width="19" height="14" rx="6.5" fill="#1b2433"/><rect x="4" y="-12" width="19" height="14" rx="6.5" fill="#1b2433"/><path d="M-5-7h10" stroke="#1b2433" stroke-width="3"/><path d="M-19-8h6M8-8h6" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".55"/>' }
+};
+const ACC_PRICE = 10, EYE_DY = { frog: -23, bunny: 4, mouse: 3, koala: -3, owl: -1, pig: -4, elephant: -3 }, HAT_DY = { mouse: 5, bunny: 2, elephant: 1 };
+function accG(sp) {
+  const id = typeof P !== 'undefined' && P.acc && P.acc[sp], a = id && ACC[id]; if (!a) return '';
+  return `<g class="acc-on" transform="translate(0 ${(a.eyes ? EYE_DY[sp] : HAT_DY[sp]) || 0})">${a.g}</g>`;
+}
+function face(sp, mood) { return `<svg class="face" viewBox="-52 -54 104 104" aria-hidden="true">${headG(sp, mood)}${accG(sp)}</svg>`; }
 
 // ===== חיה שלמה עם גוף: ראש, בטן, ידיים, רגליים וזנב שזזים בנפרד =====
 const BODY = {
@@ -144,13 +161,13 @@ function animal(sp, mood, cls = '') {
     ? `<g class="arm ${side < 0 ? 'al' : 'ar'}" style="transform-origin:${side * (w - 3)}px 22px"><path d="M${side * (w - 4)} 20Q${side * (w + 16)} 30 ${side * (w + 4)} 52Q${side * (w - 6)} 40 ${side * (w - 4)} 20Z" fill="${o.limb}"/></g>`
     : `<g class="arm ${side < 0 ? 'al' : 'ar'}" style="transform-origin:${side * (w - 5)}px 24px"><ellipse cx="${side * (w + 1)}" cy="36" rx="7.5" ry="14" fill="${o.limb}" transform="rotate(${side * -14} ${side * (w - 5)} 24)"/></g>`;
   const foot = side => `<g class="ft ${side < 0 ? 'fl' : 'fr'}"><ellipse cx="${side * 13}" cy="64" rx="11" ry="6.5" fill="${o.foot}"/></g>`;
-  return `<svg class="ani ${cls}" viewBox="-74 -98 148 176" aria-hidden="true">
+  return `<svg class="ani ${cls}" data-sp="${sp}" data-mood="${mood || ''}" viewBox="-74 -98 148 176" aria-hidden="true">
 <ellipse class="shd" cx="0" cy="69" rx="30" ry="5" fill="#000" opacity=".14"/>
 <g class="all"><g transform="translate(${w - 6} 52)"><g class="tl">${tailG(o)}</g></g>
 ${foot(-1)}${foot(1)}
 <g class="bd">${body}${belly}${extra}</g>${neck}
 ${arm(-1)}${arm(1)}
-<g class="hd" style="transform-origin:0px ${hy + 30}px"><g transform="translate(0 ${hy}) scale(.92)">${headG(sp, mood)}</g></g></g>
+<g class="hd" style="transform-origin:0px ${hy + 30}px"><g class="hg" transform="translate(0 ${hy}) scale(.92)">${headG(sp, mood)}${accG(sp)}</g></g></g>
 </svg>`;
 }
 
@@ -211,24 +228,36 @@ const GIFT = '<svg class="gift" viewBox="0 0 80 84" aria-hidden="true"><ellipse 
 const HEART = '<svg viewBox="0 0 24 22"><path d="M12 21C-6 9 4-4 12 5C20-4 30 9 12 21Z" fill="#ff5c8a"/></svg>';
 
 // ===== הנוף של גן החיות =====
+const POND = { cx: 900, cy: 346, rx: 132, ry: 34 }, GY0 = 288, GY1 = 408;
 function habitatSvg() {
   const tree = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})"><rect x="-6" y="-10" width="12" height="46" rx="5" fill="#8a5a2b"/><circle cx="0" cy="-34" r="34" fill="var(--lf1)"/><circle cx="-16" cy="-22" r="22" fill="var(--lf2)"/><circle cx="18" cy="-26" r="20" fill="var(--lf2)"/><circle cx="-8" cy="-46" r="12" fill="var(--lf3)" opacity=".7"/></g>`;
   const cloud = (x, y, s) => `<g transform="translate(${x} ${y}) scale(${s})" fill="var(--cl)"><ellipse rx="46" ry="18"/><ellipse cx="-28" cy="6" rx="28" ry="13"/><ellipse cx="26" cy="-10" rx="30" ry="20"/></g>`;
-  const tuft = (x, y) => `<path d="M${x} ${y}q2-12-3-18q8 6 8 18q2-12 9-16q-3 8-2 16Z" fill="var(--lf1)" opacity=".55"/>`;
+  const tuft = (x, y) => `<path d="M${x} ${y}q2-12-3-18q8 6 8 18q2-12 9-16q-3 8-2 16Z" fill="var(--lf1)" opacity=".5"/>`;
   const fl = (x, y, c) => `<g transform="translate(${x} ${y})"><path d="M0 0V-12" stroke="var(--lf1)" stroke-width="2.5"/><circle cy="-15" r="5.5" fill="${c}"/><circle cy="-15" r="2.2" fill="#fff"/></g>`;
-  return `<svg class="habbg" viewBox="0 0 1200 420" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset="1" style="stop-color:var(--sk2)"/></linearGradient></defs>
+  const reed = (x, y) => `<g transform="translate(${x} ${y})"><path d="M0 0Q-2-20 2-34M7 0Q8-16 5-26" stroke="#3f8f52" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="2" cy="-37" rx="3.4" ry="8" fill="#8a5a2b"/></g>`;
+  return `<svg class="habbg" viewBox="0 0 1200 420" preserveAspectRatio="none" aria-hidden="true">
+<defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--sk1)"/><stop offset="1" style="stop-color:var(--sk2)"/></linearGradient>
+<linearGradient id="hwt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--wt)"/><stop offset="1" style="stop-color:var(--wt2)"/></linearGradient></defs>
 <rect width="1200" height="420" fill="url(#hsky)"/>
-<circle cx="170" cy="78" r="44" fill="var(--sun)"/><circle cx="170" cy="78" r="62" fill="var(--sun)" opacity=".22"/>
-<g class="cloudsA">${cloud(420, 70, 1)}${cloud(980, 54, .8)}</g><g class="cloudsB">${cloud(720, 118, .6)}${cloud(80, 150, .55)}</g>
-<path d="M0 218Q160 150 330 200T700 186T1020 176T1200 196V420H0Z" fill="var(--hl3)"/>
-<path d="M0 250Q220 200 460 238T900 226T1200 240V420H0Z" fill="var(--hl2)"/>
-${tree(90, 214, 1)}${tree(300, 222, .8)}${tree(640, 214, .95)}${tree(1110, 216, 1.05)}${tree(870, 224, .7)}
-<g stroke="#b98a55" stroke-width="5" stroke-linecap="round"><path d="M0 262H1200"/><path d="M0 278H1200"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 60 + 10} 250V290"/>`).join('')}</g>
-<path d="M0 282Q300 268 600 280T1200 276V420H0Z" fill="var(--gr1)"/>
-<ellipse cx="930" cy="352" rx="170" ry="40" fill="var(--wt)"/><ellipse cx="900" cy="344" rx="70" ry="9" fill="#fff" opacity=".35"/>
-<g fill="#4cae69"><ellipse cx="800" cy="372" rx="26" ry="8"/><ellipse cx="1050" cy="340" rx="20" ry="6"/></g>
-${[40, 190, 360, 520, 660, 1130].map((x, i) => tuft(x, 318 + (i % 3) * 30)).join('')}
-${[[120, 372, '#ff7fb0'], [260, 330, '#ffd23f'], [430, 392, '#fff'], [560, 340, '#ff7fb0'], [700, 396, '#ffd23f'], [1150, 388, '#fff'], [330, 398, '#ff7fb0']].map(f => fl(...f)).join('')}
+<circle cx="170" cy="66" r="40" fill="var(--sun)"/><circle cx="170" cy="66" r="58" fill="var(--sun)" opacity=".22"/>
+<g class="cloudsA">${cloud(420, 58, 1)}${cloud(980, 44, .8)}</g><g class="cloudsB">${cloud(720, 104, .6)}${cloud(80, 132, .55)}</g>
+<path d="M0 196Q160 128 330 178T700 164T1020 154T1200 174V420H0Z" fill="var(--hl3)"/>
+<path d="M0 226Q220 176 460 214T900 202T1200 216V420H0Z" fill="var(--hl2)"/>
+${tree(90, 192, 1)}${tree(300, 200, .8)}${tree(640, 192, .95)}${tree(1110, 194, 1.05)}${tree(870, 202, .7)}
+<g stroke="#b98a55" stroke-width="5" stroke-linecap="round"><path d="M0 240H1200"/><path d="M0 256H1200"/>${Array.from({ length: 21 }, (_, i) => `<path d="M${i * 60 + 10} 228V268"/>`).join('')}</g>
+<path d="M0 262Q300 248 600 260T1200 256V420H0Z" fill="var(--gr1)"/>
+<path d="M0 340Q300 322 600 338T1200 330V420H0Z" fill="var(--gr2)" opacity=".5"/>
+<ellipse cx="${POND.cx}" cy="${POND.cy + 4}" rx="${POND.rx + 9}" ry="${POND.ry + 7}" fill="var(--sand)"/>
+<ellipse cx="${POND.cx}" cy="${POND.cy}" rx="${POND.rx}" ry="${POND.ry}" fill="url(#hwt)"/>
+<ellipse class="glint" cx="${POND.cx - 34}" cy="${POND.cy - 10}" rx="58" ry="7" fill="#fff" opacity=".35"/>
+<ellipse class="glint g2" cx="${POND.cx + 50}" cy="${POND.cy + 12}" rx="34" ry="4" fill="#fff" opacity=".25"/>
+<g fill="#4cae69"><ellipse cx="${POND.cx - 70}" cy="${POND.cy + 16}" rx="20" ry="6"/><ellipse cx="${POND.cx + 84}" cy="${POND.cy - 8}" rx="15" ry="5"/></g><circle cx="${POND.cx - 66}" cy="${POND.cy + 13}" r="4" fill="#ff7fb0"/>
+${reed(POND.cx + 128, POND.cy + 10)}${reed(POND.cx - 130, POND.cy - 6)}${reed(POND.cx + 112, POND.cy - 22)}
+${[40, 190, 360, 520, 660, 1130, 250, 1060].map((x, i) => tuft(x, 300 + (i % 4) * 30)).join('')}
+${[[120, 372, '#ff7fb0'], [260, 318, '#ffd23f'], [430, 394, '#fff'], [560, 330, '#ff7fb0'], [690, 398, '#ffd23f'], [1150, 388, '#fff'], [330, 400, '#ff7fb0'], [1090, 312, '#ffd23f'], [40, 330, '#fff']].map(f => fl(...f)).join('')}
 </svg>`;
 }
+const NOTE = '<svg viewBox="0 0 24 24"><path d="M9 18V5l11-2v12" fill="none" stroke="#7b4bd6" stroke-width="2.6" stroke-linejoin="round"/><ellipse cx="6.5" cy="18" rx="3.5" ry="2.8" fill="#7b4bd6"/><ellipse cx="17.5" cy="15" rx="3.5" ry="2.8" fill="#7b4bd6"/></svg>';
+const STAR = '<svg viewBox="0 0 24 24"><path d="M12 1l3.2 7 7.6.8-5.7 5.1 1.7 7.5L12 17.6 5.2 21.4l1.7-7.5L1.2 8.8 8.8 8z" fill="#ffd23f" stroke="#e0a800" stroke-width="1.2" stroke-linejoin="round"/></svg>';
+const DROP = '<svg viewBox="0 0 24 24"><path d="M12 2C7 10 5 13 5 16a7 7 0 0 0 14 0c0-3-2-6-7-14Z" fill="#69c6ee" stroke="#fff" stroke-width="1.2"/></svg>';
+const BALL = '<svg viewBox="-26 -26 52 52" aria-hidden="true"><circle r="24" fill="#fff" stroke="#d6dde6" stroke-width="2"/><path d="M-24 0A24 24 0 0 1 0-24Q-4-8-24 0Z" fill="#ff5a5f"/><path d="M24 0A24 24 0 0 1 0 24Q4 8 24 0Z" fill="#1e9be0"/><path d="M0-24A24 24 0 0 1 24 0Q8-4 0-24Z" fill="#ffd23f"/><path d="M0 24A24 24 0 0 1-24 0Q-8 4 0 24Z" fill="#2fbf71"/><circle r="5" fill="#fff"/><ellipse cx="-8" cy="-12" rx="6" ry="3.4" fill="#fff" opacity=".6" transform="rotate(-35 -8 -12)"/></svg>';

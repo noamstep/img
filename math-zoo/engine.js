@@ -12,7 +12,7 @@ const reduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ===== התקדמות שנשמרת בדפדפן =====
 const KEY = 'math-zoo-v1';
-function freshP() { return { ldivSide: 'right', name: '', buddy: 'lion', coins: 0, zoo: [], stars: {}, rounds: {}, stats: {}, daily: { d: '', n: 0 }, days: { last: '', streak: 0 }, sound: true, sinceBreak: 0, bestStreak: 0, seen: {}, world: 'sub' }; }
+function freshP() { return { acc: {}, accOwned: [], ldivSide: 'right', name: '', buddy: 'lion', coins: 0, zoo: [], stars: {}, rounds: {}, stats: {}, daily: { d: '', n: 0 }, days: { last: '', streak: 0 }, sound: true, sinceBreak: 0, bestStreak: 0, seen: {}, world: 'sub' }; }
 function loadP() { try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && typeof s === 'object') return Object.assign(freshP(), s); } catch (e) { } return freshP(); }
 function saveP() { try { localStorage.setItem(KEY, JSON.stringify(P)); } catch (e) { } }
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -234,13 +234,17 @@ function say(html, mood) {
   const b = $('#bubble'); if (!b) return; b.innerHTML = mathify(html); b.classList.remove('pop'); void b.offsetWidth; b.classList.add('pop');
   if (mood) buddyMood(mood);
 }
-function buddyMood(m) { const b = $('#buddy'); if (!b) return; b.innerHTML = animal(P.buddy, m, m === 'happy' ? 'cheer' : m === 'think' ? 'think' : ''); }
+function buddyMood(m, big) {
+  const b = $('#buddy'); if (!b) return; const r = b.querySelector('.ani')?._rig;
+  if (!r) { b.innerHTML = animal(P.buddy, m, m === 'happy' ? 'cheer' : m === 'think' ? 'think' : ''); return; }
+  r.setMood(m); if (m === 'happy') r.play(big ? 'spin' : 'cheer'); else if (m === 'think') r.play('nope', 'think'); else r.play('idle');
+}
 
 const API = {
   say: (t, m) => say(t, m),
   done: () => partDone(),
   miss(type, msg) {
-    RT.clean = false; RT.missP++; stat('err', type || 'other'); SFX.no(); buddyMood('think');
+    RT.clean = false; RT.err = true; RT.missP++; stat('err', type || 'other'); SFX.no(); buddyMood('think');
     const p = RT.q.parts[RT.pi];
     let m = msg || pick(SOFT);
     if (RT.missP >= 2 && p.why && !RT.whyShown) { RT.whyShown = true; m += `<div class="why"><b>בואי נעשה את זה יחד:</b> ${p.why}</div>`; }
@@ -565,7 +569,7 @@ function useHint() {
   let h = RT.h.hint ? RT.h.hint() : null;
   if (!h && p.why) h = `<div class="why"><b>ככה פותרים:</b> ${p.why}</div>`;
   if (!h) { say('אין עוד רמזים כאן. נסי לעבור לאט על השלבים.'); return; }
-  RT.clean = false; stat('hint'); buddyMood('think'); say(h);
+  RT.clean = false; RT.hintN = (RT.hintN || 0) + 1; stat('hint'); buddyMood('think'); say(h);
 }
 function addCoins(n) {
   P.coins += n; RT.coins += n; SFX.coin();
@@ -581,22 +585,23 @@ function questionDone() {
   const s = P.stats[RT.lv.id] || (P.stats[RT.lv.id] = { q: 0, clean: 0, hints: 0, err: {}, ms: 0, last: '' });
   s.q++; if (clean) s.clean++;
   RT.streak = clean ? RT.streak + 1 : 0; P.bestStreak = Math.max(P.bestStreak, RT.streak);
-  addCoins(clean ? 2 : 1);
+  // 2 מטבעות על פתרון בלי טעות (רמז אחד מותר), 1 אחרי טעות או כמה רמזים, 1 על שאלת ההמשך
+  const pay = RT.q.again || RT.err || (RT.hintN || 0) > 1 ? 1 : 2; addCoins(pay);
   let msg = (clean ? pick(PRAISE) : pick(PRAISE_H)).replace('{n}', nm());
   if (RT.q.proc) msg += ` ${RT.q.proc}`;
-  if (clean && [3, 5, 8].includes(RT.streak)) { setTimeout(() => addCoins(RT.streak === 3 ? 2 : 3), 500); msg = `<b class="streakmsg">רצף של ${RT.streak}!</b> ${msg} קיבלת בונוס!`; SFX.great(); confetti(110, .5, .3); }
+  if (clean && [3, 5, 8].includes(RT.streak)) { setTimeout(() => addCoins(RT.streak === 3 ? 2 : 3), 500); msg = `<b class="streakmsg">רצף של ${RT.streak}!</b> ${msg} קיבלת בונוס!`; SFX.great(); confetti(110, .5, .3); RT.big = true; }
   else { clean ? SFX.ok() : SFX.ok(); confetti(clean ? 45 : 20, .5, .35); }
   // אחרי שאלה שנעזרה בה: עוד שאלה אחת מאותו סוג, פעם אחת בסיבוב
   if (!clean && !RT.extra && RT.q.gi != null) { RT.extra = true; RT.round.splice(RT.qi + 1, 0, Object.assign(RT.lv.gen(RT.q.gi, RT.r || 0), { again: true })); }
   try { navigator.vibrate && navigator.vibrate(clean ? 25 : 12); } catch (e) { }
-  say(msg, 'happy'); paintTrail(true); saveP();
+  say(msg); buddyMood('happy', RT.big); RT.big = false; paintTrail(true); saveP();
   $('#acts').innerHTML = `<button class="btn main big" id="nextq">${RT.qi === RT.round.length - 1 ? 'לסיכום!' : 'המשך'}</button>`;
   RT.waitNext = () => { RT.waitNext = null; RT.qi++; if (RT.qi < RT.round.length) nextQ(); else roundDone(); };
   $('#nextq').onclick = () => RT.waitNext && RT.waitNext();
   $('#nextq').focus({ preventScroll: true });
 }
 function nextQ() {
-  RT.q = RT.round[RT.qi]; RT.pi = 0; RT.clean = true; buddyMood(); paintTrail(); mountPart();
+  RT.q = RT.round[RT.qi]; RT.pi = 0; RT.clean = true; RT.err = false; RT.hintN = 0; buddyMood(); paintTrail(); mountPart();
   if (RT.q.again) { const b = $('#bubble'); if (b) b.innerHTML = '<b>עוד אחת מאותו סוג, עכשיו את כבר יודעת איך!</b> ' + b.innerHTML; }
   const w = $('#work'); if (w) w.scrollIntoView({ block: 'nearest' });
 }
